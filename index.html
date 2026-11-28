@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="light dark">
+  <title>AI factory · databeets</title>
+  <meta name="description" content="The AI factory: signals become cards on a board, moving a card starts AI agents that plan, build and verify software, and a person decides at explicit gates.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="icon" href="assets/favicon-16.png" type="image/png" sizes="16x16">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+  <header class="top">
+    <img class="mark" src="assets/mark.svg" alt="" width="18" height="40">
+    <span class="org">databeets</span>
+  </header>
+
+  <main>
+    <section class="intro" aria-labelledby="title">
+      <h1 id="title">AI factory</h1>
+      <p class="lede">A system for getting software work done with AI agents, where a person still makes every decision that matters.</p>
+      <p>Signals such as a chat message, a pull request or an incident become cards on a kanban board. Moving a card to the next lane starts AI agents that plan, build and verify the change. The person running the factory decides at explicit gates: nothing is built before its plan is approved, and nothing is accepted before its evidence has been checked.</p>
+      <p class="note"><strong>Status, 27 November 2026:</strong> early. The board, Kaban, is the first part and the only one with code. The rest is planned. Nothing is released yet.</p>
+    </section>
+
+    <section aria-labelledby="parts">
+      <h2 id="parts">The parts</h2>
+      <figure class="diagram">
+        <a href="assets/parts.png" class="diagram-link">
+          <img src="assets/parts.png" width="3030" height="1530"
+               alt="Hand-drawn diagram of the AI factory's parts. The list below the diagram describes each part and how they connect."
+               aria-describedby="parts-list">
+        </a>
+        <figcaption>The parts, as sketched in Excalidraw. <a href="assets/parts.png">Open the diagram full size</a> or get its <a href="assets/parts.excalidraw" download>Excalidraw source</a>. Blue boxes are third-party products and services, black boxes are parts of the system, and dotted outlines show where things run.</figcaption>
+      </figure>
+
+      <ul class="parts" id="parts-list">
+        <li><strong>You</strong> work the board, approve plans and accept results. Only you pass the two gates.</li>
+        <li><strong>Inlets</strong> bring in what might need work: a to-do marked in chat, pull request changes, incidents, technical documents, tickets.</li>
+        <li><strong>Chat (Slack)</strong> is where you mark a message as a task and talk with the chief of staff.</li>
+        <li><strong>Chief of staff</strong> triages each signal into a card: what kind of work it is, which goal it serves, how much it matters and how soon. Whether it runs on a laptop or a server is still open.</li>
+        <li><strong>AI harness</strong> is the coding agent that does the work, such as OpenCode or Claude Code.</li>
+        <li><strong>Kaban</strong> is the board and the system of record: a server with an HTTP API and a web board, with agent access through MCP and a database planned.</li>
+        <li><strong>Kaban app</strong> is the macOS app: a Dock badge for cards waiting on you, and the board in a window.</li>
+        <li><strong>Menu bar app</strong> notifies you and takes your answer when an agent has a question.</li>
+        <li><strong>Daemon</strong> runs in the background on the laptop and starts agent runs when cards move.</li>
+        <li><strong>Secrets</strong> such as tokens stay in the macOS Keychain and are handed to a run only when it needs them.</li>
+        <li><strong>GitHub</strong> holds the code: agents clone, push and open pull requests, and CI checks them.</li>
+        <li><strong>Issue tracker (Jira)</strong> can be kept in step with the board through an optional sync.</li>
+      </ul>
+      <p>Everything inside the dotted outline runs on one developer laptop. The Kaban server can run there too, on a small server, or in the cloud for a team.</p>
+    </section>
+
+    <section aria-labelledby="flow">
+      <h2 id="flow">How work flows</h2>
+      <p>Each card moves left to right through the board's lanes. Entering a lane starts that lane's job; two lanes are gates where nothing moves until you decide.</p>
+      <ol class="lanes">
+        <li><strong>Inbox.</strong> A new card arrives and is triaged and ranked.</li>
+        <li><strong>Propose.</strong> An agent writes the plan: a proposal, specs with concrete scenarios, a design and a task list.</li>
+        <li><strong>Approve</strong> <span class="gate">your gate</span> You read the plan, then approve it or send it back.</li>
+        <li><strong>Implement.</strong> A separate agent first turns the scenarios into checks, without seeing the code. The builder then works until those checks pass, and the full set of earlier checks runs again.</li>
+        <li><strong>Verify</strong> <span class="gate">your gate</span> You judge an evidence report of what was checked and what was seen, then accept the result or send it back.</li>
+        <li><strong>Archive.</strong> The change is merged and the specs are updated to match.</li>
+        <li><strong>Needs input.</strong> Any agent with a question parks its card here until you answer.</li>
+      </ol>
+      <p>Today the lanes exist on the board, but the jobs that start when a card enters a lane are planned. Kaban itself is being built this way already, with the agents started by hand.</p>
+    </section>
+
+    <section aria-labelledby="status">
+      <h2 id="status">What exists today</h2>
+      <p>As of 27 November 2026.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th scope="col">Part</th><th scope="col">Status</th><th scope="col">What that means</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Kaban server</th><td><span class="status built">Built</span></td><td>Boards, cards kept as Markdown files, an HTTP API and a live stream of card moves. Verified by black-box checks written apart from the code.</td></tr>
+            <tr><th scope="row">Kaban web board</th><td><span class="status progress">In progress</span></td><td>Being built from an approved mock-up.</td></tr>
+            <tr><th scope="row">Kaban app for macOS</th><td><span class="status progress">In progress</span></td><td>Being built: the Dock badge, question banners and the board window.</td></tr>
+            <tr><th scope="row">Daemon and dispatcher</th><td><span class="status planned">Planned</span></td><td>Starting agent runs when a card moves.</td></tr>
+            <tr><th scope="row">Chief of staff</th><td><span class="status planned">Planned</span></td><td>Triage of signals into ranked cards.</td></tr>
+            <tr><th scope="row">Inlets</th><td><span class="status planned">Planned</span></td><td>Chat, pull requests, incidents, documents and tickets as signals.</td></tr>
+            <tr><th scope="row">Menu bar app</th><td><span class="status planned">Planned</span></td><td>Notifications and answers to agents' questions.</td></tr>
+            <tr><th scope="row">Issue tracker sync</th><td><span class="status planned">Planned</span></td><td>Optional.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>databeets · This page is static: no cookies, no tracking, no scripts, and nothing is loaded from other sites.</p>
+  </footer>
+</body>
+</html>

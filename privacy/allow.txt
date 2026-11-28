@@ -1,0 +1,7 @@
+# Known, reviewed matches of the denylists. One per line:
+#   <path relative to the repository root> <TAB> <regular expression of the denylist entry> <TAB> <reason>
+# A match is excused only when both the path and the entry are listed.
+openspec/changes/add-one-page-site/specs/one-page-site/spec.md	[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}	A scenario plants this example address to show the scan catches it.
+openspec/changes/add-one-page-site/specs/one-page-site/spec.md	\bat home\b	A scenario plants this phrase to show the scan catches it.
+openspec/changes/add-one-page-site/specs/one-page-site/spec.md	\bhomelab\b	A scenario plants this word to show the scan catches it.
+.gitignore	\b[a-z0-9-]+\.(local|lan|internal|home\.arpa)\b	The file name settings.local.json in an ignore rule, not a host name.

@@ -1,0 +1,21 @@
+# OS and editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*~
+
+# Secrets and local-only settings
+.env*
+
+# Private terms for the privacy scan: kept on this machine only, never committed
+privacy/denylist-private.txt
+
+# Check output and screenshots
+reports/
+__pycache__/
+
+# Claude Code: machine-local files (shared skills under .claude/skills stay tracked)
+.claude/worktrees/
+.claude/settings.local.json
