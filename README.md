@@ -4,7 +4,7 @@ Source of the one-page website for the AI factory, to be served at `https://data
 
 The AI factory is a system in which signals (chat messages, pull requests, incidents) become cards on a kanban board, moving a card starts AI agents that plan, build and verify software, and a person decides at explicit gates. Its board, Kaban, is the first part; most of the rest is planned. The page explains this in a minute, with the parts diagram, and says plainly what is built, in progress or planned.
 
-Status: built locally, not published (2026-11-27). The plan is the OpenSpec change `openspec/changes/add-one-page-site/`.
+Status: built locally and approved by the owner, not published (2026-11-28). Its specs are in `openspec/specs/one-page-site/`; the OpenSpec change it was built from is archived in `openspec/changes/archive/2026-11-28-add-one-page-site/`.
 
 ## What is here
 
@@ -50,7 +50,7 @@ Follow this only when the owner says to publish. It is the first public piece of
 
 Already done (2026-11-27): the DNS records for `databeets.xyz` point at GitHub Pages: the four A records for the bare domain (`185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`) and a `www` CNAME to `databeets.github.io`. The mail records were left unchanged. Optional AAAA records (`2606:50c0:8000::153` to `2606:50c0:8003::153`) can be added later. Check with `dig +short A databeets.xyz` and `dig +short CNAME www.databeets.xyz`.
 
-1. **(owner)** Confirm that the page may be made public (the review answers are recorded in `openspec/changes/add-one-page-site/proposal.md`, "Confirmed at review"; this confirmation and the commit identity in step 3 are its "Remaining assumptions"). Done on 2026-11-28: the owner approved the page; publishing still waits for his word.
+1. **(owner)** Confirm that the page may be made public (the review answers are recorded in `openspec/changes/archive/2026-11-28-add-one-page-site/proposal.md`, "Confirmed at review"; this confirmation and the commit identity in step 3 are its "Remaining assumptions"). Done on 2026-11-28: the owner approved the page; publishing still waits for his word.
 2. Run `python3 -I scripts/check.py`. It must exit 0.
 3. **(owner)** The identity for public commits was chosen on 2026-11-28: the owner's usual Git identity, as configured on his machine, so nothing is set in this repository. The history is made with it from the first commit.
 4. **(owner)** Create the public repository `databeets/databeets.github.io`, empty (no README, licence or `.gitignore` from GitHub). An organisation's Pages site must use exactly this name.
