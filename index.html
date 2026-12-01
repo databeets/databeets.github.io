@@ -25,7 +25,7 @@
       <h1 id="title">AI factory</h1>
       <p class="lede">A system for getting software work done with AI agents, where a person still makes every decision that matters.</p>
       <p>Signals such as a chat message, a pull request or an incident become cards on a kanban board. Moving a card to the next lane starts AI agents that plan, build and verify the change. The person running the factory decides at explicit gates: nothing is built before its plan is approved, and nothing is accepted before its evidence has been checked.</p>
-      <p class="note"><strong>Status, 1 December 2026:</strong> Kaban (server, web board and macOS app) and the dispatcher are built and running locally. The chief of staff is in design; inlets and issue-tracker sync are planned. Nothing is published yet.</p>
+      <p class="note"><strong>Status, 1 December 2026:</strong> Kaban (server, web board and macOS app) and the dispatcher are built and available via Homebrew (<a href="#install">install below</a>). The chief of staff is in design; inlets and issue-tracker sync are planned.</p>
     </section>
 
     <section aria-labelledby="parts">
@@ -92,6 +92,68 @@
           </tbody>
         </table>
       </div>
+    </section>
+
+    <section aria-labelledby="install">
+      <h2 id="install">Install &amp; quick start</h2>
+
+      <h3>1. Install via Homebrew</h3>
+      <pre tabindex="0"><code>brew tap databeets/tap
+brew install databeets/tap/kaban databeets/tap/kaban-dispatcher
+brew install --cask databeets/tap/kaban-mac</code></pre>
+      <p class="small"><code>kaban-mac</code> requires macOS 26 Tahoe. If Gatekeeper blocks first launch on an unsigned build, run <code>xattr -dr com.apple.quarantine /Applications/Kaban.app</code> or use the Web UI at <code>http://127.0.0.1:4180/</code>.</p>
+
+      <h3>2. Start Kaban &amp; create a board</h3>
+      <pre tabindex="0"><code>brew services start databeets/tap/kaban
+kaban --url http://127.0.0.1:4180 board create factory "Factory" --example factory --actor owner</code></pre>
+
+      <h3>3. Configure <code>kaban-dispatcher</code> with OpenCode</h3>
+      <p>Save <code>$(brew --prefix)/etc/kaban-dispatcher/kaban-dispatcher.toml</code> (with lane <code>*.md</code> skill files in <code>skills/</code> beside it):</p>
+      <pre tabindex="0"><code>actor = "dispatcher"
+boards = ["factory"]
+skills_dir = "skills"
+
+[server]
+url = "http://127.0.0.1:4180"
+
+[profiles.planner]
+adapter = "opencode"
+reporter = "agent:planner"
+model = "provider/model"
+agent = "plan"
+skip_permissions = true
+repos_dir = "/path/to/your/repos"
+max_parallel = 2
+
+[profiles.sandboxed-builder]
+adapter = "opencode"
+reporter = "agent:builder"
+model = "provider/model"
+agent = "build"
+skip_permissions = true
+repos_dir = "/path/to/your/repos"
+worktree = true
+cleanup_worktree = "on-done"
+max_parallel = 2
+
+[profiles.lander]
+adapter = "opencode"
+reporter = "agent:lander"
+model = "provider/model"
+agent = "build"
+skip_permissions = true
+repos_dir = "/path/to/your/repos"
+worktree = false
+max_parallel = 1</code></pre>
+      <p>Lock down file permissions, validate the configuration and start the daemon:</p>
+      <pre tabindex="0"><code>chmod 600 "$(brew --prefix)/etc/kaban-dispatcher/kaban-dispatcher.toml"
+kaban-dispatcher --config "$(brew --prefix)/etc/kaban-dispatcher/kaban-dispatcher.toml" --check
+brew services start databeets/tap/kaban-dispatcher</code></pre>
+
+      <h3>4. Updating</h3>
+      <pre tabindex="0"><code>brew update &amp;&amp; brew upgrade databeets/tap/kaban databeets/tap/kaban-dispatcher
+brew upgrade --cask databeets/tap/kaban-mac
+brew services restart databeets/tap/kaban databeets/tap/kaban-dispatcher</code></pre>
     </section>
   </main>
 

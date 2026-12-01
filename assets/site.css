@@ -108,6 +108,53 @@ h2 {
   margin: 2.6rem 0 0.8rem;
 }
 
+h3 {
+  font-size: 1.1rem;
+  line-height: 1.3;
+  margin: 1.6rem 0 0.5rem;
+}
+
+.small {
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: 0.9em;
+}
+
+:not(pre) > code {
+  background: var(--panel);
+  color: var(--text);
+  padding: 0.1em 0.35em;
+  border-radius: 4px;
+  overflow-wrap: anywhere;
+}
+
+pre {
+  margin: 0.7rem 0 1.1rem;
+  padding: 0.85rem 1rem;
+  max-width: 100%;
+  overflow-x: auto;
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font: 0.875rem/1.5 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+}
+
+pre:focus-visible {
+  outline: 3px solid var(--link);
+  outline-offset: 2px;
+}
+
+pre code {
+  font-size: inherit;
+  background: none;
+  padding: 0;
+}
+
 .lede {
   font-size: 1.25rem;
   line-height: 1.45;
