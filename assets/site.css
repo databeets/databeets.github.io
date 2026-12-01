@@ -11,6 +11,8 @@
   --built-text: #1d5b2b;
   --progress-bg: #fbeec2;
   --progress-text: #6b4c00;
+  --design-bg: #ebe4fb;
+  --design-text: #4a2585;
   --planned-bg: #e8e9ee;
   --planned-text: #3d4250;
   --gate-bg: #fde2e1;
@@ -30,6 +32,8 @@
     --built-text: #a8e2b5;
     --progress-bg: #3d3214;
     --progress-text: #f7d978;
+    --design-bg: #2f2447;
+    --design-text: #d7c4ff;
     --planned-bg: #2b2f39;
     --planned-text: #c9ccd6;
     --gate-bg: #4a1f1e;
@@ -227,6 +231,11 @@ tbody th {
 .status.progress {
   background: var(--progress-bg);
   color: var(--progress-text);
+}
+
+.status.design {
+  background: var(--design-bg);
+  color: var(--design-text);
 }
 
 .status.planned {

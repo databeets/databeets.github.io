@@ -2,9 +2,9 @@
 
 Source of the one-page website for the AI factory, to be served at `https://databeets.xyz/` by GitHub Pages from the `databeets` organisation.
 
-The AI factory is a system in which signals (chat messages, pull requests, incidents) become cards on a kanban board, moving a card starts AI agents that plan, build and verify software, and a person decides at explicit gates. Its board, Kaban, is the first part; most of the rest is planned. The page explains this in a minute, with the parts diagram, and says plainly what is built, in progress or planned.
+The AI factory is a system in which signals (chat messages, pull requests, incidents) become cards on a kanban board, moving a card starts AI agents that plan, build and verify software, and a person decides at explicit gates. Kaban (server, web board and macOS app) and the code-only dispatcher (`kaban-dispatcher`) are built and running locally; the chief of staff (Amy) is in design, and inlets and issue-tracker sync are planned. The page explains this in a minute, with the parts diagram, and says plainly what is built, in design or planned.
 
-Status: built locally and approved by the owner, not published (2026-11-28). Its specs are in `openspec/specs/one-page-site/`; the OpenSpec change it was built from is archived in `openspec/changes/archive/2026-11-28-add-one-page-site/`.
+Status: built locally, refreshed on 2026-12-01 for the current Kaban + dispatcher build, not published yet. Its specs are in `openspec/specs/one-page-site/`; the OpenSpec change it was built from is archived in `openspec/changes/archive/2026-11-28-add-one-page-site/`.
 
 ## What is here
 
@@ -16,6 +16,7 @@ Status: built locally and approved by the owner, not published (2026-11-28). Its
 | `assets/mark.svg`, `assets/favicon.svg`, `assets/favicon-32.png`, `assets/favicon-16.png`, `assets/apple-touch-icon.png` | The databeets logo (a beet), as the page's mark and icons. It is the project's own original drawing. |
 | `CNAME` | `databeets.xyz`, the custom domain for GitHub Pages. |
 | `.nojekyll` | Empty; tells GitHub Pages to serve the files as they are. |
+| `LICENSE` | MIT licence. |
 | `privacy/denylist.txt` | Patterns that must never appear in this repository or on the page. |
 | `privacy/allow.txt` | Reviewed exceptions to the denylists, each with a reason. |
 | `privacy/denylist-private.txt` | Private terms (names, accounts, hosts). Kept on this machine only: git ignores it, and the check refuses to run without it. |
@@ -71,4 +72,4 @@ See `AGENTS.md`: local only until the owner says publish, nothing personal or fr
 
 ## Licence
 
-Not chosen yet. Not published.
+MIT. See [LICENSE](LICENSE).

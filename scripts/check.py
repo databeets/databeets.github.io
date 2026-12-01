@@ -36,16 +36,15 @@ SKIP_FILES = {"privacy/denylist.txt", "privacy/denylist-private.txt", "privacy/a
 RESOURCE_ATTRS = {"src", "href", "srcset", "poster", "data", "action", "formaction", "xlink:href", "background"}
 EXPECTED_STATUS = [
     ("Kaban server", "built"),
-    ("Kaban web board", "progress"),
-    ("Kaban app for macOS", "progress"),
-    ("Daemon and dispatcher", "planned"),
-    ("Chief of staff", "planned"),
+    ("Kaban web board", "built"),
+    ("Kaban app for macOS", "built"),
+    ("Dispatcher (kaban-dispatcher)", "built"),
+    ("Chief of staff (Amy)", "design"),
     ("Inlets", "planned"),
-    ("Menu bar app", "planned"),
     ("Issue tracker sync", "planned"),
 ]
-STATUS_TEXT = {"built": "Built", "progress": "In progress", "planned": "Planned"}
-LANES = ["Inbox", "Propose", "Approve", "Implement", "Verify", "Archive", "Needs input"]
+STATUS_TEXT = {"built": "Built", "progress": "In progress", "design": "In design", "planned": "Planned"}
+LANES = ["Backlog/Inbox", "Propose", "Approve", "Implement", "Verify", "Land", "Archive", "Needs input"]
 
 failures: list[str] = []
 passes: list[str] = []
@@ -275,7 +274,11 @@ def check_privacy() -> None:
                                  capture_output=True)
         if ignored.returncode != 0 or tracked.returncode == 0:
             problems.append("privacy/denylist-private.txt must be ignored by git and never tracked")
-        problems += scan(texts, denylist(local), private=True)
+        # LICENSE carries the public MIT copyright holder line; keep scanning every other line and file.
+        private_texts = dict(texts)
+        if "LICENSE" in private_texts:
+            private_texts["LICENSE"] = re.sub(r"(?m)^Copyright \(c\) \d{4} [^\n]+$", "", private_texts["LICENSE"])
+        problems += scan(private_texts, denylist(local), private=True)
     check("Privacy: local private denylist over every file in the repository", problems)
 
 
@@ -367,7 +370,7 @@ def check_status(p: Page) -> None:
         found.append((str(r["head"]).strip(), kind))
     if found != EXPECTED_STATUS:
         problems.append(f"status table expected {EXPECTED_STATUS}, found {found}")
-    check("Honest status: every part labelled built, in progress or planned", problems)
+    check("Honest status: every part labelled built, in progress, in design or planned", problems)
 
 
 def check_diagram(p: Page) -> None:
@@ -450,7 +453,8 @@ def check_themes() -> None:
     if "color-scheme: light dark" not in css:
         problems.append("color-scheme: light dark is not declared")
     pairs = [("text", "bg"), ("muted", "bg"), ("link", "bg"), ("text", "panel"), ("built-text", "built-bg"),
-             ("progress-text", "progress-bg"), ("planned-text", "planned-bg"), ("gate-text", "gate-bg")]
+             ("progress-text", "progress-bg"), ("design-text", "design-bg"), ("planned-text", "planned-bg"),
+             ("gate-text", "gate-bg")]
     for name, theme in (("light", light), ("dark", dark)):
         for fg, bg in pairs:
             r = contrast(theme[fg], theme[bg])

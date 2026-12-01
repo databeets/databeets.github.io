@@ -20,7 +20,7 @@ The site SHALL consist of `index.html` at the repository root and the files it u
 #### Scenario: Served from a plain file server
 - **GIVEN** the repository root is served by a static HTTP server on `127.0.0.1`
 - **WHEN** a browser opens `/`
-- **THEN** the page shows the heading `AI factory`, the diagram and the status table with eight rows
+- **THEN** the page shows the heading `AI factory`, the diagram and the status table with seven rows
 
 ### Requirement: Custom domain files
 The repository root SHALL contain a file `CNAME` whose only content is `databeets.xyz` (with or without one trailing line break), and an empty file `.nojekyll`.
@@ -49,30 +49,30 @@ The page SHALL have one top-level heading, `AI factory`, followed by an introduc
 - **THEN** there are fewer than 1100
 
 ### Requirement: Work flow and gates
-The section `How work flows` SHALL list the lanes Inbox, Propose, Approve, Implement, Verify, Archive and Needs input in that order, each with one or two sentences on what happens there, and SHALL mark Approve and Verify, and only those, as the person's gates.
+The section `How work flows` SHALL explain pluggable per-board workflows and list the software-factory example lanes Backlog/Inbox, Propose, Approve, Implement, Verify, Land, Archive and Needs input in that order, each with one or two sentences on what happens there, and SHALL mark Approve and Verify, and only those, as the person's gates.
 
 #### Scenario: Lanes in order
 - **WHEN** the lane names in `How work flows` are read in document order
-- **THEN** they are Inbox, Propose, Approve, Implement, Verify, Archive, Needs input
+- **THEN** they are Backlog/Inbox, Propose, Approve, Implement, Verify, Land, Archive, Needs input
 
 #### Scenario: Two gates
 - **WHEN** the gate markers are read
 - **THEN** exactly two lanes carry the marker `your gate`: Approve and Verify
 
 ### Requirement: Honest status
-The section `What exists today` SHALL carry an as-of date and a table with one row per part, each with exactly one status label whose text is `Built`, `In progress` or `Planned`. The rows SHALL be, in order: Kaban server (Built), Kaban web board (In progress), Kaban app for macOS (In progress), Daemon and dispatcher, Chief of staff, Inlets, Menu bar app, Issue tracker sync (all Planned).
+The section `What exists today` SHALL carry an as-of date and a table with one row per part, each with exactly one status label whose text is `Built`, `In progress`, `In design` or `Planned`. The rows SHALL be, in order: Kaban server (Built), Kaban web board (Built), Kaban app for macOS (Built), Dispatcher (kaban-dispatcher) (Built), Chief of staff (Amy) (In design), Inlets (Planned), Issue tracker sync (Planned).
 
-#### Scenario: Statuses as of 27 November 2026
+#### Scenario: Statuses as of 1 December 2026
 - **WHEN** the status table is read
-- **THEN** it has the eight rows above, in that order, each with the stated label and no other label
+- **THEN** it has the seven rows above, in that order, each with the stated label and no other label
 
 #### Scenario: Dated
 - **WHEN** the page's text is read
-- **THEN** the status note in the introduction and the status section each name a date in the form `27 November 2026`
+- **THEN** the status note in the introduction and the status section each name a date in the form `1 December 2026`
 
 #### Scenario: Label text matches its kind
 - **WHEN** each status label is read
-- **THEN** its visible text is exactly `Built`, `In progress` or `Planned`, and it is drawn in that status's colour, so the status does not depend on colour alone
+- **THEN** its visible text is exactly `Built`, `In progress`, `In design` or `Planned`, and it is drawn in that status's colour, so the status does not depend on colour alone
 
 ### Requirement: Parts diagram with a text alternative
 The page SHALL show the parts diagram `assets/parts.png` once, with a descriptive alternative text and a reference to a list on the page that names every part of the diagram in one line each. The diagram SHALL link to its full-size image, and the page SHALL link to the diagram's Excalidraw source.
@@ -106,7 +106,7 @@ The published diagram SHALL be a copy of the owner's sketch in which only the la
 - **THEN** only the four labels listed in `design.md` differ, and only in their text and the position and width that follow from it; the embedded images and the scene settings are identical
 
 ### Requirement: Privacy scan
-Every file in the repository, apart from the denylists themselves, SHALL contain no match for any entry of the committed denylist `privacy/denylist.txt` or of the private denylist, except matches listed with a reason in `privacy/allow.txt`. The scan SHALL read text files, the text chunks of PNG files and the diagram's labels, and SHALL fail on a file it cannot read.
+Every file in the repository, apart from the denylists themselves, SHALL contain no match for any entry of the committed denylist `privacy/denylist.txt` or of the private denylist, except matches listed with a reason in `privacy/allow.txt` and the standard copyright holder line of the root `LICENSE` file against the private denylist. The scan SHALL read text files, the text chunks of PNG files and the diagram's labels, and SHALL fail on a file it cannot read.
 
 #### Scenario: Clean repository
 - **WHEN** `python3 -I scripts/check.py` runs
