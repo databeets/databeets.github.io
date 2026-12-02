@@ -275,19 +275,19 @@
               <th scope="row"><code>Kaban</code> (Server, Web, CLI, MCP)</th>
               <td data-label="Role">Single system of record across 6+ pluggable workflows (<code>amy</code>, <code>projects</code>, <code>reviews</code>, <code>writing</code>, <code>incidents</code>, <code>factory</code>), SQLite WAL, SSE, Overview, ETAs, Timeline/Gantt</td>
               <td data-label="Code vs. AI">Code only</td>
-              <td data-label="Credential boundary">Scoped Kaban actor tokens only</td>
+              <td data-label="Credential boundary">Scoped Kaban actor tokens only (local env / token files today; macOS Keychain integration planned)</td>
             </tr>
             <tr>
               <th scope="row"><code>kaban-dispatcher</code></th>
               <td data-label="Role">Watches SSE across all boards, claims <code>agent</code> lanes, runs 5 harness adapters, tracks 30s ETA/stall alerts, advances cards on outcomes</td>
               <td data-label="Code vs. AI">Code only</td>
-              <td data-label="Credential boundary"><strong>Zero</strong> inlet OAuth tokens</td>
+              <td data-label="Credential boundary"><strong>Zero</strong> inlet OAuth tokens; local env / token files today (macOS Keychain integration planned)</td>
             </tr>
             <tr>
               <th scope="row"><code>Kaban.app</code> (macOS)</th>
               <td data-label="Role">Native desktop client for all Kaban boards, Timeline/Gantt view, human gates, Dock badge, and question notifications</td>
               <td data-label="Code vs. AI">Code only</td>
-              <td data-label="Credential boundary">Local Kaban token only</td>
+              <td data-label="Credential boundary">Local Kaban token only (ad-hoc signed, not notarized)</td>
             </tr>
             <tr>
               <th scope="row"><code>Amy</code> skills &amp; <code>Org Brain</code></th>
@@ -305,7 +305,7 @@
               <th scope="row"><code>Amy.app</code> (macOS)</th>
               <td data-label="Role">Menu-bar + Studio client for Morning/Evening/Weekly rituals, <code>Fn Fn</code> dictation capture, quick Q&amp;A, and 1-click Kaban promotion</td>
               <td data-label="Code vs. AI">Thin native client + local harness</td>
-              <td data-label="Credential boundary">Kaban token in macOS Keychain; optional local Q&amp;A command off by default</td>
+              <td data-label="Credential boundary">Includes macOS Keychain helper for Kaban token; optional local Q&amp;A command off by default</td>
             </tr>
             <tr>
               <th scope="row">Internal Q&amp;A / MCP <em>(optional)</em></th>
@@ -415,7 +415,7 @@ kaban board create factory "Factory" --example factory</code></pre>
       </div>
 
       <h3>Step 2. Initialize your private Org Brain</h3>
-      <p>Copy <code>org-brain-template/</code> from <code>databeets/amy</code> into a private repository (zero secrets — keep tokens in macOS Keychain or restricted config files) and fill in your architectural principles, quarterly goals, and team ownership:</p>
+      <p>Copy <code>org-brain-template/</code> from <code>databeets/amy</code> into a private repository (zero secrets &mdash; keep tokens in local env or <code>chmod 600</code> token/config files outside git; native macOS Keychain integration for <code>kaban</code> and <code>kaban-dispatcher</code> is planned, while <code>Amy.app</code> includes a Keychain helper and <code>amy-inlets</code> supports <code>token_cmd</code>) and fill in your architectural principles, quarterly goals, and team ownership:</p>
       <pre tabindex="0"><code>cp -R org-brain-template /path/to/org-brain
 cd /path/to/org-brain
 git init -b main</code></pre>
@@ -449,6 +449,7 @@ git init -b main</code></pre>
 
       <h3>Step 4. Wire <code>kaban-dispatcher.toml</code> across context &amp; factory boards</h3>
       <p>Notice the deliberate split in <code>kaban-dispatcher.toml</code>: <code>amy-worker</code> and <code>context-analyst</code> set <code>worktree = false</code> and point <code>workdir</code> at your Org Brain so context synthesis never touches code repos, whereas <code>factory</code> profiles set <code>repos_dir</code> and isolate code edits inside per-card git worktrees. Starter files for both OpenCode and Claude Code live in <code>databeets/amy/examples/</code>; you can also mix adapters per profile (<code>opencode</code>, <code>claude</code>, <code>antigravity</code>, <code>pi</code>, or <code>command</code>):</p>
+      <p class="note"><strong>YOLO mode &mdash; buyer beware:</strong> The example profiles below set <code>skip_permissions = true</code> so headless runs do not hang on interactive prompts. That grants the AI harness broad local shell and file access inside its working directory/worktree; leave it off (or scope <code>allowed_tools</code> / read-only <code>permission_mode = "plan"</code>) until Kaban actor identity is enabled and runners operate inside a real sandbox or scoped repo boundary.</p>
       <pre tabindex="0"><code>actor = "dispatcher"
 boards = ["amy", "projects", "reviews", "writing", "incidents", "factory"]
 state_dir = "state"
@@ -465,7 +466,7 @@ reporter = "agent:amy-worker"
 workdir = "/path/to/org-brain"
 model = "provider/model"
 agent = "plan"
-skip_permissions = true
+skip_permissions = true              # YOLO mode — buyer beware
 worktree = false
 max_parallel = 2
 default_eta_seconds = 120
@@ -507,7 +508,7 @@ adapter = "opencode"
 reporter = "agent:lander"
 model = "provider/model"
 agent = "build"
-skip_permissions = true
+skip_permissions = true              # YOLO mode — buyer beware
 repos_dir = "/path/to/your/repos"
 worktree = false
 max_parallel = 1</code></pre>
@@ -558,7 +559,7 @@ brew services start databeets/tap/kaban-dispatcher</code></pre>
         </table>
       </div>
 
-      <p>Validate your <code>inlets.toml</code> (secrets come strictly from <code>token_env</code> or Keychain/CLI <code>token_cmd</code>), preview with <code>--dry-run</code>, and run as a background service using the shipped templates in <code>inlets/examples/launchd/</code> or <code>inlets/examples/systemd/</code>:</p>
+      <p>Validate your <code>inlets.toml</code> (secrets come strictly from <code>token_env</code> or CLI <code>token_cmd</code>, such as macOS <code>security</code>), preview with <code>--dry-run</code>, and run as a background service using the shipped templates in <code>inlets/examples/launchd/</code> or <code>inlets/examples/systemd/</code>:</p>
       <pre tabindex="0"><code>cp inlets/examples/inlets.toml /path/to/amy-inlets/inlets.toml
 chmod 600 /path/to/amy-inlets/inlets.toml
 PYTHONPATH=inlets/src python3 -m amy_inlets validate --config /path/to/amy-inlets/inlets.toml
@@ -566,7 +567,7 @@ PYTHONPATH=inlets/src python3 -m amy_inlets run --config /path/to/amy-inlets/inl
 PYTHONPATH=inlets/src python3 -m amy_inlets run --config /path/to/amy-inlets/inlets.toml
 # Or install the CLI directly: uv tool install --editable ./inlets</code></pre>
 
-      <p>Finally, build and install <code>Amy.app</code> from <code>databeets/amy-mac</code> (macOS 15+, Swift 6). Open <strong>Settings…</strong> (<code>⌘,</code>) to set your Kaban URL (<code>http://127.0.0.1:4180</code>), Org Brain path, skills directory, and default harness (optional internal Q&amp;A commands remain blank by default):</p>
+      <p>Finally, build and install <code>Amy.app</code> from <code>databeets/amy-mac</code> (macOS 15+, Swift 6; currently ad-hoc signed, not notarized, so macOS Gatekeeper will prompt on first launch &mdash; right-click &rarr; Open or clear quarantine). Open <strong>Settings…</strong> (<code>⌘,</code>) to set your Kaban URL (<code>http://127.0.0.1:4180</code>), Org Brain path, skills directory, and default harness (optional internal Q&amp;A commands remain blank by default):</p>
       <pre tabindex="0"><code>./scripts/build.sh &amp;&amp; ./scripts/install.sh
 open ~/Applications/Amy.app</code></pre>
 
