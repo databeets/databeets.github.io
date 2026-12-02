@@ -7,7 +7,7 @@
   <meta name="referrer" content="no-referrer">
   <meta name="color-scheme" content="light dark">
   <title>AI factory · databeets</title>
-  <meta name="description" content="The AI factory: signals become cards on a board, moving a card starts AI agents that plan, build and verify software, and a person decides at explicit gates.">
+  <meta name="description" content="The AI factory: signals become cards on a kanban board, moving a card starts AI agents that plan, build and verify work, and a person decides at explicit gates.">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="assets/favicon-32.png" type="image/png" sizes="32x32">
   <link rel="icon" href="assets/favicon-16.png" type="image/png" sizes="16x16">
@@ -16,50 +16,61 @@
 </head>
 <body>
   <header class="top">
-    <img class="mark" src="assets/mark.svg" alt="" width="18" height="40">
-    <span class="org">databeets</span>
+    <a class="brand" href="./">
+      <img class="mark" src="assets/mark.svg" alt="" width="18" height="40">
+      <span class="org">databeets</span>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a href="./" aria-current="page">AI factory</a>
+      <a href="primer/">Primer</a>
+      <a href="#install">Install</a>
+    </nav>
   </header>
 
   <main>
     <section class="intro" aria-labelledby="title">
       <h1 id="title">AI factory</h1>
-      <p class="lede">A system for getting software work done with AI agents, where a person still makes every decision that matters.</p>
-      <p>Signals such as a chat message, a pull request or an incident become cards on a kanban board. Moving a card to the next lane starts AI agents that plan, build and verify the change. The person running the factory decides at explicit gates: nothing is built before its plan is approved, and nothing is accepted before its evidence has been checked.</p>
-      <p class="note"><strong>Status, 1 December 2026:</strong> Kaban (server, web board and macOS app) and the dispatcher are built and available via Homebrew (<a href="#install">install below</a>). The chief of staff is in design; inlets and issue-tracker sync are planned.</p>
+      <p class="lede">A system for getting software and engineering leadership work done with AI agents, where a person still makes every decision that matters.</p>
+      <p>Signals such as a chat message, a pull request or an incident become cards on a kanban board. Moving a card to the next lane starts AI agents that plan, build and verify the work. The person running the factory decides at explicit gates: nothing is built before its plan is approved, and nothing is accepted before its evidence has been checked.</p>
+      <p class="note"><strong>Status, 1 December 2026:</strong> Kaban (server, CLI, MCP, Web UI with Timeline/Gantt view and pluggable workflows), <code>kaban-dispatcher</code>, <code>Kaban.app</code>, <code>Amy</code> (Org Brain starter, 14 skills, <code>amy-inlets</code>), and <code>Amy.app</code> are built and tested locally. Install Kaban and the dispatcher via Homebrew (<a href="#install">below</a>) and Amy components from source; issue-tracker sync remains planned.</p>
+
+      <aside class="callout" aria-labelledby="primer-callout-title">
+        <p class="callout-title" id="primer-callout-title">Principal Engineer Primer</p>
+        <p>How a Principal or Staff Engineer runs all 6 boards (<code>amy</code>, <code>projects</code>, <code>reviews</code>, <code>writing</code>, <code>incidents</code>, <code>factory</code>), Amy, and multimodal rituals across Laptop, iPhone, and an always-on host.</p>
+        <p><a class="cta-link" href="primer/">Read the Primer &rarr;</a></p>
+      </aside>
     </section>
 
     <section aria-labelledby="parts">
-      <h2 id="parts">The parts</h2>
+      <h2 id="parts">The parts &amp; ecosystem</h2>
       <figure class="diagram">
         <a href="assets/parts.png" class="diagram-link">
           <img src="assets/parts.png" width="2925" height="1650"
-               alt="Diagram of the AI factory's parts: passive Kaban board, code-only dispatcher, pluggable AI harnesses in isolated worktrees, macOS app, and planned chief of staff and inlets. The list below describes each part."
+               alt="Diagram of the AI factory's core architecture: passive Kaban board, code-only dispatcher, pluggable AI harnesses in isolated worktrees, macOS app, chief of staff Amy, and read-only inlets. The ecosystem list below describes every built and planned part."
                aria-describedby="parts-list">
         </a>
-        <figcaption>The parts, as sketched in Excalidraw. <a href="assets/parts.png">Open the diagram full size</a> or get its <a href="assets/parts.excalidraw" download>Excalidraw source</a>. Black boxes are built here, purple boxes are AI harnesses or agents, blue boxes are third-party services, dashed outlines are optional or planned, and the dotted outline shows the runner environment.</figcaption>
+        <figcaption>Core AI factory architecture in Excalidraw. <a href="assets/parts.png">Open full size</a> or get its <a href="assets/parts.excalidraw" download>Excalidraw source</a> (see the <a href="primer/#architecture">Primer</a> for the full 6-board multimodal diagram).</figcaption>
       </figure>
 
       <ul class="parts" id="parts-list">
-        <li><strong>You (owner)</strong> work the boards, set priorities, approve plans and accept results at human gates.</li>
-        <li><strong>Chief of staff (Amy)</strong> triages incoming signals into ranked cards and prepares daily and weekly planning rituals (in design).</li>
-        <li><strong>Inlets</strong> bring in what might need work: chat messages, pull requests, incidents, docs and tickets without an AI model in the loop (planned).</li>
-        <li><strong>Kaban (system of record)</strong> is a passive server backed by SQLite WAL with an HTTP API, MCP, live SSE event stream, card ETAs, cross-board overview, pluggable workflows and a web UI.</li>
-        <li><strong>Kaban App (macOS)</strong> wraps the web UI in a native window with a Dock badge from the overview, gate notifications and card deep-links.</li>
-        <li><strong>Morning brief</strong> delivers a daily summary and top priorities across active boards.</li>
-        <li><strong>Dispatcher (kaban-dispatcher)</strong> is a code-only background daemon (no AI) that watches Kaban events, schedules parallel runs, monitors ETAs and stuck runs, and moves cards between lanes.</li>
-        <li><strong>Skills &amp; profiles</strong> define lane prompts, runner configurations and concurrency limits.</li>
-        <li><strong>Pluggable AI harnesses</strong> run a lane skill in an isolated git worktree through Antigravity, Claude Code, OpenCode, Pi or a custom command.</li>
-        <li><strong>Secrets &amp; tokens</strong> stay in the macOS Keychain alongside scoped actor tokens handed to a run only when needed.</li>
-        <li><strong>Git repos</strong> hold source code, living specs, per-card worktree branches, merges and deploys.</li>
-        <li><strong>Model providers</strong> supply hosted or local models called by the harnesses.</li>
-        <li><strong>Optional extra runners &amp; integrations</strong> add remote machines, local models and optional issue-tracker sync.</li>
+        <li><strong>You (owner)</strong> work the boards, set priorities, approve plans and accept results at explicit human gates.</li>
+        <li><strong>Kaban (system of record)</strong> is a passive server backed by SQLite WAL with HTTP API, CLI, MCP, live SSE stream, card ETAs, cross-board Overview, <code>start_date</code>/<code>due_date</code>/<code>parent_id</code> scheduling, a <strong>Timeline / Gantt view</strong>, and <strong>7 shipped workflow templates</strong> (<code>amy</code>, <code>projects</code>, <code>reviews</code>, <code>writing</code>, <code>incidents</code>, <code>factory</code>, <code>document-review</code>).</li>
+        <li><strong>kaban-dispatcher</strong> is a code-only SSE watcher (no AI) that claims agent lanes, monitors 30-second ETAs and stuck runs, isolates code runs in git worktrees, and launches <strong>5 pluggable adapters</strong>: <code>claude</code>, <code>opencode</code>, <code>antigravity</code> (<code>agy</code>), <code>pi</code>, and <code>command</code>.</li>
+        <li><strong>Kaban.app (macOS)</strong> is the native macOS board client with an Overview Dock badge, gate question notifications and card deep-links.</li>
+        <li><strong>Amy &amp; <code>amy-inlets</code></strong> provide the Org Brain Markdown starter repo (<code>AGENTS.md</code>, <code>goals.md</code>, <code>ownership.md</code>, ADRs, topology, postmortems), <strong>14 portable skills</strong> (including <code>kaban-hitl</code>), and zero-dependency read-only inlets for Slack, GitHub PR &amp; Schema Radar, ICS calendar, IMAP email, and declarative recurrence with <code>external_ref</code> dedup.</li>
+        <li><strong>Amy.app (macOS)</strong> is the native menu-bar and Studio client for Morning, Evening, and Weekly rituals, <code>Fn Fn</code> dictation capture, quick Q&amp;A, and 1-click Kaban promotion.</li>
+        <li><strong>Skills &amp; profiles</strong> define lane prompts, runner adapters, read-only Org Brain workdirs, and concurrency limits.</li>
+        <li><strong>Pluggable AI harnesses</strong> run lane skills inside short-lived sessions using Antigravity, Claude Code, OpenCode, Pi, or a custom command.</li>
+        <li><strong>Secrets &amp; tokens</strong> keep macOS Keychain / scoped Kaban actor tokens separate from read-only inlet credentials.</li>
+        <li><strong>Git repos &amp; model providers</strong> hold source code, Org Brain context, per-card worktree branches, and hosted or local models.</li>
+        <li><strong>Optional extra runners &amp; integrations</strong> support always-on hosts, local models, optional internal Q&amp;A MCPs, and planned external issue-tracker sync.</li>
       </ul>
-      <p>Everything inside the dotted outline runs in a runner environment on a laptop or extra machines. The passive Kaban server runs locally, on a small server, or in the cloud.</p>
+      <p>The passive Kaban server runs locally or on an always-on host; dispatchers and harnesses run alongside it or on extra runner machines.</p>
     </section>
 
     <section aria-labelledby="flow">
       <h2 id="flow">How work flows</h2>
-      <p>Each Kaban board selects a pluggable workflow tailored to its work pattern — software delivery, document review or operations — defining its lanes, human gates and outcomes. In the software-factory workflow, cards move left to right through these lanes:</p>
+      <p>Each Kaban board selects a pluggable workflow tailored to its work pattern — autonomous code delivery (<code>factory</code>), Chief of Staff triage (<code>amy</code>), milestone timelines (<code>projects</code>), design/PR critiques (<code>reviews</code>), RFC writing (<code>writing</code>), or incident audits (<code>incidents</code>). In the <code>factory</code> workflow, cards move left to right through these lanes:</p>
       <ol class="lanes">
         <li><strong>Backlog/Inbox.</strong> A new card arrives and is triaged and ranked.</li>
         <li><strong>Propose.</strong> An agent writes the plan: a proposal, specs with concrete scenarios, a design and a task list.</li>
@@ -70,7 +81,7 @@
         <li><strong>Archive.</strong> The change is archived and the living specs are updated to match.</li>
         <li><strong>Needs input.</strong> Any agent with a question parks its card here until you answer.</li>
       </ol>
-      <p>Moving a card signals the code-only dispatcher, which claims the run, starts the lane's configured AI harness in an isolated worktree, monitors live ETAs and advances the card until it reaches a human gate.</p>
+      <p>Moving a card signals the code-only dispatcher, which claims the run, starts the lane's configured AI harness, monitors live ETAs and advances the card until it reaches a human gate. See the <a href="primer/#scenarios">Principal Engineer Primer</a> for all six workflows in action.</p>
     </section>
 
     <section aria-labelledby="status">
@@ -82,13 +93,12 @@
             <tr><th scope="col">Part</th><th scope="col">Status</th><th scope="col">What that means</th></tr>
           </thead>
           <tbody>
-            <tr><th scope="row">Kaban server</th><td><span class="status built">Built</span></td><td>SQLite WAL database, HTTP API, live SSE stream, pluggable per-board workflows, runs, card ETAs, cross-board overview, CLI and MCP.</td></tr>
-            <tr><th scope="row">Kaban web board</th><td><span class="status built">Built</span></td><td>Live boards, non-modal card drawer, search and filter, workflow viewer, card ETAs and overview.</td></tr>
-            <tr><th scope="row">Kaban app for macOS</th><td><span class="status built">Built</span></td><td>Native macOS wrapper, Dock badge from overview, gate notifications and card deep-links.</td></tr>
-            <tr><th scope="row">Dispatcher (kaban-dispatcher)</th><td><span class="status built">Built</span></td><td>Code-only background daemon, 5 pluggable runner adapters (Antigravity, Claude Code, OpenCode, Pi, generic command), isolated per-card git worktrees, and live ETA/stuck monitoring.</td></tr>
-            <tr><th scope="row">Chief of staff (Amy)</th><td><span class="status design">In design</span></td><td>Daily and weekly planning rituals, thin macOS menu-bar and chat surface, and model-free inlets feeding Kaban.</td></tr>
-            <tr><th scope="row">Inlets</th><td><span class="status planned">Planned</span></td><td>Chat, pull requests, incidents, documents and tickets as signals feeding Kaban.</td></tr>
-            <tr><th scope="row">Issue tracker sync</th><td><span class="status planned">Planned</span></td><td>Optional sync with external issue trackers.</td></tr>
+            <tr><th scope="row">Kaban (server, CLI, MCP, Web UI)</th><td><span class="status built">Built</span></td><td>SQLite WAL (schema v3), HTTP API, live SSE stream, 7 workflow templates, runs, card ETAs, Overview, <code>start_date</code>/<code>due_date</code>/<code>parent_id</code>, and Timeline/Gantt view.</td></tr>
+            <tr><th scope="row">Kaban.app (macOS)</th><td><span class="status built">Built</span></td><td>Native macOS board client with Overview Dock badge, gate notifications and card deep-links.</td></tr>
+            <tr><th scope="row">Dispatcher (kaban-dispatcher)</th><td><span class="status built">Built</span></td><td>Code-only SSE daemon with 5 adapters (<code>claude</code>, <code>opencode</code>, <code>antigravity</code>, <code>pi</code>, <code>command</code>), git worktrees, and live ETA/stall monitoring.</td></tr>
+            <tr><th scope="row">Amy &amp; amy-inlets</th><td><span class="status built">Built</span></td><td>Org Brain starter repo, 14 portable skills (including <code>kaban-hitl</code>), and zero-dependency read-only inlets (Slack, GitHub PR/schema radar, ICS calendar, IMAP email, recurrence).</td></tr>
+            <tr><th scope="row">Amy.app (macOS)</th><td><span class="status built">Built</span></td><td>Native macOS menu-bar and Studio client for Morning/Evening/Weekly rituals, dictation capture, quick Q&amp;A, and 1-click Kaban promotion.</td></tr>
+            <tr><th scope="row">Issue tracker sync</th><td><span class="status planned">Planned</span></td><td>Optional bidirectional sync with external issue trackers.</td></tr>
           </tbody>
         </table>
       </div>
@@ -97,20 +107,32 @@
     <section aria-labelledby="install">
       <h2 id="install">Install &amp; quick start</h2>
 
-      <h3>1. Install via Homebrew</h3>
+      <h3>1. Install Kaban &amp; Dispatcher</h3>
       <pre tabindex="0"><code>brew tap databeets/tap
 brew install databeets/tap/kaban databeets/tap/kaban-dispatcher
-brew install --cask databeets/tap/kaban-mac</code></pre>
-      <p class="small"><code>kaban-mac</code> requires macOS 26 Tahoe. If Gatekeeper blocks first launch on an unsigned build, run <code>xattr -dr com.apple.quarantine /Applications/Kaban.app</code> or use the Web UI at <code>http://127.0.0.1:4180/</code>.</p>
+brew install --cask databeets/tap/kaban-mac
+brew services start databeets/tap/kaban</code></pre>
+      <p class="small"><code>kaban-mac</code> requires macOS 26 Tahoe; if Gatekeeper blocks first launch on an unsigned build, run <code>xattr -dr com.apple.quarantine /Applications/Kaban.app</code> or open the Web UI at <code>http://127.0.0.1:4180/</code>. Installing from source? Run <code>kaban-server</code> and <code>uv tool install --editable ./cli</code> from <code>databeets/kaban</code>, and <code>uv sync &amp;&amp; uv run kaban-dispatcher</code> from <code>databeets/kaban-dispatcher</code> (or pass <code>--HEAD</code> to Homebrew).</p>
 
-      <h3>2. Start Kaban &amp; create a board</h3>
-      <pre tabindex="0"><code>brew services start databeets/tap/kaban
-kaban --url http://127.0.0.1:4180 board create factory "Factory" --example factory --actor owner</code></pre>
+      <h3>2. Create your boards</h3>
+      <p>Create the software-factory board and the five Principal/Amy boards from Kaban's built-in <code>--example</code> templates (or run <code>./examples/bootstrap-boards.sh</code> from <code>databeets/amy</code>):</p>
+      <pre tabindex="0"><code>export KABAN_URL=http://127.0.0.1:4180 KABAN_ACTOR=owner
+kaban board create factory "Factory" --example factory
+kaban board create amy "Amy Chief of Staff" --example amy
+kaban board create projects "Projects &amp; Milestones" --example projects
+kaban board create reviews "Design &amp; PR Reviews" --example reviews
+kaban board create writing "Technical Writing &amp; ADRs" --example writing
+kaban board create incidents "Incident Synthesis &amp; Audits" --example incidents</code></pre>
 
-      <h3>3. Configure <code>kaban-dispatcher</code> with OpenCode</h3>
-      <p>Save <code>$(brew --prefix)/etc/kaban-dispatcher/kaban-dispatcher.toml</code> (with lane <code>*.md</code> skill files in <code>skills/</code> beside it):</p>
+      <h3>3. Wire your harness &amp; skills</h3>
+      <p>Clone <code>databeets/amy</code>, initialize a private Org Brain from <code>org-brain-template/</code>, and install all 14 portable skills into both <code>kaban-dispatcher</code> and your Org Brain:</p>
+      <pre tabindex="0"><code>cp -R org-brain-template /path/to/org-brain
+./scripts/install-skills.sh \
+  --dispatcher-dir "$(brew --prefix)/etc/kaban-dispatcher/skills" \
+  --agents-dir /path/to/org-brain/.agents/skills</code></pre>
+      <p>Save <code>$(brew --prefix)/etc/kaban-dispatcher/kaban-dispatcher.toml</code> (pick <code>opencode</code>, <code>claude</code>, <code>antigravity</code>, <code>pi</code>, or <code>command</code>; full starter configs live in <code>databeets/amy/examples/</code>):</p>
       <pre tabindex="0"><code>actor = "dispatcher"
-boards = ["factory"]
+boards = ["factory", "amy", "projects", "reviews", "writing", "incidents"]
 skills_dir = "skills"
 
 [server]
@@ -136,21 +158,37 @@ worktree = true
 cleanup_worktree = "on-done"
 max_parallel = 2
 
-[profiles.lander]
+[profiles.amy-worker]
 adapter = "opencode"
-reporter = "agent:lander"
+reporter = "agent:amy-worker"
+workdir = "/path/to/org-brain"
 model = "provider/model"
-agent = "build"
+agent = "plan"
 skip_permissions = true
-repos_dir = "/path/to/your/repos"
 worktree = false
-max_parallel = 1</code></pre>
-      <p>Lock down file permissions, validate the configuration and start the daemon:</p>
+max_parallel = 2</code></pre>
+      <p>Lock down file permissions, validate the configuration, and start the daemon:</p>
       <pre tabindex="0"><code>chmod 600 "$(brew --prefix)/etc/kaban-dispatcher/kaban-dispatcher.toml"
 kaban-dispatcher --config "$(brew --prefix)/etc/kaban-dispatcher/kaban-dispatcher.toml" --check
 brew services start databeets/tap/kaban-dispatcher</code></pre>
 
-      <h3>4. Updating</h3>
+      <h3>4. Optional: enable <code>amy-inlets</code> &amp; <code>Amy.app</code></h3>
+      <p>In <code>databeets/amy</code>, configure read-only signal ingestion and recurrence rules (zero external Python dependencies, Python 3.12+):</p>
+      <pre tabindex="0"><code>cp inlets/examples/inlets.toml /path/to/amy-inlets/inlets.toml
+chmod 600 /path/to/amy-inlets/inlets.toml
+PYTHONPATH=inlets/src python3 -m amy_inlets validate --config /path/to/amy-inlets/inlets.toml
+PYTHONPATH=inlets/src python3 -m amy_inlets run --config /path/to/amy-inlets/inlets.toml --once --dry-run</code></pre>
+      <p>To add the native macOS menu-bar and Studio client (macOS 15+, Swift 6), build and install <code>Amy.app</code> from <code>databeets/amy-mac</code>:</p>
+      <pre tabindex="0"><code>./scripts/build.sh &amp;&amp; ./scripts/install.sh
+open ~/Applications/Amy.app</code></pre>
+
+      <aside class="callout" aria-labelledby="next-primer">
+        <p class="callout-title" id="next-primer">Next: see the full Principal Engineer workflow</p>
+        <p>Learn how morning/evening rituals, multi-lens RFC reviews, Socratic PR coaching, voice-to-RFC red-teaming, incident audits, and Gantt tracking fit together day by day.</p>
+        <p><a class="cta-link" href="primer/">Read the Principal Engineer Primer &rarr;</a></p>
+      </aside>
+
+      <h3>5. Updating Homebrew packages</h3>
       <pre tabindex="0"><code>brew update &amp;&amp; brew upgrade databeets/tap/kaban databeets/tap/kaban-dispatcher
 brew upgrade --cask databeets/tap/kaban-mac
 brew services restart databeets/tap/kaban databeets/tap/kaban-dispatcher</code></pre>

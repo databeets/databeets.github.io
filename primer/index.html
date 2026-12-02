@@ -1,0 +1,585 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="light dark">
+  <title>Principal Engineer Primer — Databeets</title>
+  <meta name="description" content="How a Principal or Staff Engineer operates across Laptop, iPhone, and an Always-On Host using Kaban, kaban-dispatcher, Amy, amy-inlets, and Org Brain — with full 6-board setup instructions.">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../assets/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="icon" href="../assets/favicon-16.png" type="image/png" sizes="16x16">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="../">
+      <img class="mark" src="../assets/mark.svg" alt="" width="18" height="40">
+      <span class="org">databeets</span>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a href="../">AI factory</a>
+      <a href="./" aria-current="page">Primer</a>
+      <a href="../#install">Install</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="intro" aria-labelledby="primer-title">
+      <h1 id="primer-title">Principal Engineer Primer</h1>
+      <p class="lede">How a Principal or Staff Engineer operates across <strong>Laptop</strong>, <strong>iPhone</strong>, and an <strong>Always-On Host</strong> using Kaban, <code>kaban-dispatcher</code>, Amy, and a living Org Brain.</p>
+      <p>The open-source <code>databeets</code> stack turns a passive kanban server into a complete Work &amp; Context Factory: code-only inlets ingest signals without AI, background agents pre-build briefs and multi-lens critiques inside short-lived sessions, and every decision waits cleanly at explicit human gates.</p>
+      <nav class="toc" aria-label="Primer sections">
+        <p class="toc-title">On this page</p>
+        <ol>
+          <li><a href="#why">Why a Work / Context Factory?</a></li>
+          <li><a href="#architecture">System architecture &amp; surfaces</a></li>
+          <li><a href="#rhythm">A day in the life (multimodal rhythm)</a></li>
+          <li><a href="#scenarios">Six concrete Principal scenarios</a></li>
+          <li><a href="#tools">How every tool fits together</a></li>
+          <li><a href="#setup">Full setup guide (boards, flows &amp; configs)</a></li>
+        </ol>
+      </nav>
+    </section>
+
+    <section aria-labelledby="why">
+      <h2 id="why">1. Why a Work / Context Factory?</h2>
+      <p>A classic <strong>Software Factory</strong> (<code>Propose &rarr; Approve &rarr; Implement &rarr; Verify &rarr; Land</code>) optimizes single-repository code delivery for an individual contributor. That helps with prototypes and scoped changes, yet it covers only a fraction of Principal or Staff engineering scope.</p>
+      <p>At Principal scope, the bottleneck is rarely typing speed — it is <strong>context switching, architectural visibility, review depth, cross-team alignment, and asynchronous mentorship</strong> across Slack threads, RFCs, pull requests, incidents, and multi-quarter initiatives.</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Dimension</th>
+              <th scope="col">Software Factory (IC Loop)</th>
+              <th scope="col">Work / Context Factory (Principal Loop)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Primary inputs</th>
+              <td data-label="Software Factory">Scoped feature cards inside one repository</td>
+              <td data-label="Work / Context Factory">Chat DMs &amp; saves, RFCs, PR &amp; API/schema diffs, incident channels, postmortems, calendar, rough voice dumps</td>
+            </tr>
+            <tr>
+              <th scope="row">Core loop</th>
+              <td data-label="Software Factory"><code>Propose &rarr; Implement &rarr; Verify &rarr; Land</code></td>
+              <td data-label="Work / Context Factory"><code>Ingest &rarr; Brief / Critique &rarr; Synthesize &rarr; Human Gate &rarr; Align</code></td>
+            </tr>
+            <tr>
+              <th scope="row">Grounding context</th>
+              <td data-label="Software Factory">One git repository and its local specs</td>
+              <td data-label="Work / Context Factory"><strong>Org Brain</strong> (living repo of <code>AGENTS.md</code> principles, <code>goals.md</code>, ADRs, topology, ownership, standards, postmortems)</td>
+            </tr>
+            <tr>
+              <th scope="row">Agent role</th>
+              <td data-label="Software Factory">Code builder in an isolated worktree</td>
+              <td data-label="Work / Context Factory">Chief of Staff, adversarial multi-lens reviewer (SRE/Security/FinOps), Socratic mentor, red-teamer, exec translator, timeline watchdog</td>
+            </tr>
+            <tr>
+              <th scope="row">Human role</th>
+              <td data-label="Software Factory">Review diffs and accept merges</td>
+              <td data-label="Work / Context Factory">Exercise judgment at batched gates without losing deep-work flow to inbox polling</td>
+            </tr>
+            <tr>
+              <th scope="row">Primary outputs</th>
+              <td data-label="Software Factory">Tested commits and merged branches</td>
+              <td data-label="Work / Context Factory">Ranked Top-3 plan, honest Gantt timelines, 1-page RFC critiques + Mermaid diagrams, Socratic PR prompts, VP briefs, systemic incident fixes</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Three architectural invariants</h3>
+      <ol class="invariants">
+        <li><strong>Code-only inlets and dispatcher (zero AI in plumbing).</strong> <code>amy-inlets</code> polls and listens strictly read-only and deduplicates via <code>external_ref</code>; <code>kaban-dispatcher</code> watches SSE, claims agent lanes, and monitors ETAs and stalls. AI runs only inside short-lived, auditable skill sessions.</li>
+        <li><strong>Kaban is the single system of record.</strong> Every incoming signal, RFC review, writing draft, incident timeline, project milestone, and software change lives on one of six pluggable boards with explicit human gates.</li>
+        <li><strong>Draft-only by default.</strong> Background agents never post to Slack, send emails, update calendars, or comment on PRs. Outbound text is labeled <code>DRAFT — DO NOT AUTO-SEND</code> and waits at a human gate for you to approve, edit, or discard.</li>
+      </ol>
+    </section>
+
+    <section aria-labelledby="architecture">
+      <h2 id="architecture">2. System architecture &amp; multimodal surfaces</h2>
+      <figure class="diagram">
+        <a href="../assets/primer-architecture.png" class="diagram-link">
+          <img src="../assets/primer-architecture.png" width="3375" height="2050"
+               alt="Architecture diagram of the Principal Engineer Work and Context Factory across four zones: Laptop and iPhone multimodal surfaces at the top, code-only read-only amy-inlets on the left, an Always-On Work Host (VM or Mac) isolated from home in the center running six Kaban boards, kaban-dispatcher, AI harnesses with skills, Org Brain, and optional Internal Q&amp;A MCP, feeding five high-leverage Principal outputs at the bottom."
+               aria-describedby="arch-zones">
+        </a>
+        <figcaption>Multimodal architecture of the Principal Work/Context Factory. <a href="../assets/primer-architecture.png">Open full size</a> or download the <a href="../assets/primer-architecture.excalidraw" download>Excalidraw source</a>.</figcaption>
+      </figure>
+
+      <ul class="parts" id="arch-zones">
+        <li><strong>Top — Multimodal human surfaces (Laptop + iPhone).</strong> On Laptop during deep work, you use <code>Kaban.app</code> / Web UI (all 6 boards, Timeline/Gantt view, cross-board Overview, Dock badges), <code>Amy.app</code> (macOS menu-bar rituals, dictation, quick Q&amp;A), and your IDE &amp; Terminal. On iPhone on the go, you capture rough voice brain-dumps, skim 1-page briefs and ETAs, approve clean gates, or star Slack threads to queue them.</li>
+        <li><strong>Left — Work inlets (<code>amy-inlets</code>, code only, read-only).</strong> Holds read-only tokens (<code>token_env</code> / <code>token_cmd</code>), polls or listens to Slack, ICS Calendar, IMAP Email, GitHub PR &amp; Schema Radar, and declarative YAML/TOML recurrence schedules, computes deterministic <code>external_ref</code> keys so re-polls never duplicate cards, and posts normalized cards into the target Kaban board.</li>
+        <li><strong>Center — Always-On Host (macOS / Linux VM, isolated from home).</strong> Hosts <code>Kaban</code> as the single system of record across six pluggable boards (<code>amy</code>, <code>projects</code>, <code>reviews</code>, <code>writing</code>, <code>incidents</code>, <code>factory</code>), code-only <code>kaban-dispatcher</code> watching SSE with zero inlet tokens, short-lived AI harness sessions (<code>opencode</code>, <code>claude</code>, <code>antigravity</code>, <code>pi</code>, or custom command) with optional read-only <strong>Internal Q&amp;A / MCP</strong>, and the versioned Markdown <strong>Org Brain</strong> repo.</li>
+        <li><strong>Bottom — High-leverage Principal outputs.</strong> Batched gates deliver ranked Top-3 daily plans and project Gantt updates, multi-lens RFC critiques, Socratic PR coaching prompts, multi-altitude writing (VP briefs, ADRs, migration guides), and systemic incident audits.</li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="rhythm">
+      <h2 id="rhythm">3. A day in the life (multimodal rhythm)</h2>
+      <figure class="diagram">
+        <a href="../assets/primer-rhythm.png" class="diagram-link">
+          <img src="../assets/primer-rhythm.png" width="3300" height="1775"
+               alt="Swimlane diagram of a Principal Engineer's daily and weekly multimodal rhythm across five stages (08:30 Morning Plan, Daytime Deep Work, On the Go, 17:30 Evening Wrap, Weekly and Monthly) and three horizontal tracks: Laptop deep work on top, the Always-On Work Host spine down the center, and iPhone voice and quick gates on the bottom."
+               aria-describedby="rhythm-table">
+        </a>
+        <figcaption>Five-stage daily and weekly rhythm across Laptop, the Always-On Host spine, and iPhone. <a href="../assets/primer-rhythm.png">Open full size</a> or download the <a href="../assets/primer-rhythm.excalidraw" download>Excalidraw source</a>.</figcaption>
+      </figure>
+
+      <p>The key shift is the <strong>center spine</strong>: the <strong>Always-On Host never sleeps</strong>, continuously ingesting signals, pre-building briefs, and compounding <code>Org Brain</code>. Your Laptop and iPhone attach to that spine only when you choose to direct, dictate, or decide.</p>
+
+      <div class="table-wrap" id="rhythm-table">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Surface</th>
+              <th scope="col">Best used for</th>
+              <th scope="col">Typical interactions</th>
+              <th scope="col">Never does</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Laptop (Deep Work)</th>
+              <td data-label="Best used for">Complex judgment, architecture writing, deep design/code reviews, Gantt re-baselining</td>
+              <td data-label="Typical interactions">Morning &amp; Evening rituals in <code>Amy.app</code>; batched gate reviews in <code>Kaban.app</code> / Web; editing ADRs/RFCs and coding in IDE</td>
+              <td data-label="Never does">Continuous inbox polling or ad hoc manual summarization</td>
+            </tr>
+            <tr>
+              <th scope="row">iPhone (On the Go)</th>
+              <td data-label="Best used for">Frictionless capture while walking or commuting; high-signal triage and quick approvals</td>
+              <td data-label="Typical interactions">Voice brain-dumps into <code>writing / Scaffold</code>; optional voice rituals; skimming 3-bullet incident timelines; approving ready gates; starring Slack threads</td>
+              <td data-label="Never does">Long document editing, shell execution, or direct database access to Kaban</td>
+            </tr>
+            <tr>
+              <th scope="row">Always-On Host (macOS / Linux VM)</th>
+              <td data-label="Best used for">All scheduled, polling, and heavy synthesis work inside the host boundary</td>
+              <td data-label="Typical interactions">5-min <code>amy-inlets</code> polling; <code>kaban-dispatcher</code> claiming agent lanes; <code>review-brief</code> + multi-lens critiques; <code>writing-redteam</code>; <code>incident-timeline</code>; Project Watchdog &amp; weekly audits</td>
+              <td data-label="Never does">Auto-sending Slack, email, or PR comments, or crossing isolation boundaries</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p class="note"><strong>Organization mobile-policy note:</strong> Exact iPhone transport depends on your organization's managed-device and network policy. A zero-friction policy-safe baseline is Slack Mobile (starring messages into <code>amy-inlets</code> + DM triage) with outbound Socket Mode from the Always-On Host; richer voice or gate mobile surfaces connect only over an approved organization VPN or a narrow, scoped Amy gateway — never exposing an open coding-agent shell over a third-party relay.</p>
+    </section>
+
+    <section aria-labelledby="scenarios">
+      <h2 id="scenarios">4. Six concrete Principal work scenarios end-to-end</h2>
+
+      <article class="scenario" aria-labelledby="sc-1">
+        <h3 id="sc-1">Scenario 1: Morning planning &amp; critical-path check</h3>
+        <dl class="scenario-grid">
+          <dt>What you do</dt>
+          <dd>At <code>08:30</code>, click <strong>Morning</strong> in <code>Amy.app</code> on your laptop (or start a 5-minute voice ritual on iPhone over coffee).</dd>
+          <dt>What Amy, inlets &amp; dispatcher do</dt>
+          <dd><code>amy-inlets</code> has already queued overnight Slack DMs, saved messages, flagged emails, and today's ICS calendar digest onto <code>amy</code>. <code>amy-morning</code> opens a fresh short-lived session, reads Kaban's cross-board <code>/overview</code>, today's free blocks, <code>goals.md</code>, and any <code>projects</code> milestones flagged as slipping by the Project Watchdog.</dd>
+          <dt>Board, lane &amp; skill</dt>
+          <dd><code>amy</code> (<code>triage</code> via <code>amy-triage</code> overnight; interactive <code>amy-morning</code> reading <code>amy</code> + <code>projects</code> + <code>reviews</code>).</dd>
+          <dt>Artifact at your gate</dt>
+          <dd>A ranked <strong>Proposed Top 3</strong> mapped to your focus blocks, ready <code>Decide</code> cards with pre-drafted replies marked <code>DRAFT — DO NOT AUTO-SEND</code>, and red/yellow critical-path slips needing an early nudge. You refine in 3 minutes; Amy updates Kaban priorities and writes <code>Org Brain/daily/YYYY-MM-DD.md</code>.</dd>
+        </dl>
+      </article>
+
+      <article class="scenario" aria-labelledby="sc-2">
+        <h3 id="sc-2">Scenario 2: Incoming cross-team RFC / design review</h3>
+        <dl class="scenario-grid">
+          <dt>What you do</dt>
+          <dd>Nothing during deep work — a team posts a 25-page RFC in <code>#architecture</code> or requests your review. During your afternoon batched gate block, a Dock badge appears on <code>Kaban.app</code>.</dd>
+          <dt>What Amy, inlets &amp; dispatcher do</dt>
+          <dd><code>amy-inlets</code> detects the RFC link (deduped via <code>external_ref</code>) and posts a card to <code>reviews</code>. <code>kaban-dispatcher</code> claims <code>brief</code> (<code>review-brief</code>), then automatically advances to <code>critique</code> (<code>review-critique</code>) grounded in <code>Org Brain/AGENTS.md</code>, <code>standards/</code>, and <code>topology/</code>.</dd>
+          <dt>Board, lane &amp; skill</dt>
+          <dd><code>reviews</code>: <code>Inbox &rarr; Brief</code> (<code>review-brief</code>) &rarr; <code>Critique</code> (<code>review-critique</code>: SRE/Chaos, Security/Compliance, FinOps/Scale lenses) &rarr; <code>Review</code> <span class="gate">your gate</span>.</dd>
+          <dt>Artifact at your gate</dt>
+          <dd>A 1-page state-of-the-union brief, a generated <strong>Mermaid sequence / data-flow diagram</strong> exposing hidden assumptions, and prioritized multi-lens findings (missing idempotency keys, cross-AZ egress cliffs, auth boundary gaps). You verify the top three risks in 10 minutes and post high-signal feedback yourself.</dd>
+        </dl>
+      </article>
+
+      <article class="scenario" aria-labelledby="sc-3">
+        <h3 id="sc-3">Scenario 3: Async mentorship &amp; Socratic PR / schema-diff review</h3>
+        <dl class="scenario-grid">
+          <dt>What you do</dt>
+          <dd>Avoid becoming a nitpicky code-review bottleneck while still catching structural drift and coaching senior engineers.</dd>
+          <dt>What Amy, inlets &amp; dispatcher do</dt>
+          <dd>The GitHub PR &amp; Schema Radar inlet watches review requests plus OpenAPI, Protobuf, SQL migration, GraphQL, and Avro schema diffs across key repositories, filtering out trivial churn and posting contract changes to <code>reviews</code> tagged <code>type: duty:pr-review</code>.</dd>
+          <dt>Board, lane &amp; skill</dt>
+          <dd><code>reviews</code>: <code>Inbox &rarr; Brief</code> (<code>review-brief</code>) &rarr; <code>Critique</code> (<code>review-critique</code> in <strong>Socratic PR mode</strong>) &rarr; <code>Review</code> <span class="gate">your gate</span>.</dd>
+          <dt>Artifact at your gate</dt>
+          <dd>Instead of a rewritten patch, the card arrives with the exact contract diff, downstream consumer impact from <code>Org Brain/topology/</code>, and <strong>3–5 targeted Socratic architectural questions</strong> marked <code>DRAFT — DO NOT AUTO-SEND</code>. You pick the sharpest two questions and leave them as coaching comments on the PR.</dd>
+        </dl>
+      </article>
+
+      <article class="scenario" aria-labelledby="sc-4">
+        <h3 id="sc-4">Scenario 4: Voice brain-dump &rarr; RFC scaffold &rarr; Staff red-team &rarr; multi-altitude translation</h3>
+        <dl class="scenario-grid">
+          <dt>What you do</dt>
+          <dd>While walking, you spend 4 minutes dictating a rough platform migration idea via mobile or desktop Voice Capture. Back at your desk, you refine the core trade-offs once.</dd>
+          <dt>What Amy, inlets &amp; dispatcher do</dt>
+          <dd>The brain-dump lands in <code>writing / Ideas &rarr; Scaffold</code>. <code>kaban-dispatcher</code> runs <code>writing-scaffold</code> to structure the notes into an RFC/ADR template with explicit <code>[TODO: Clarify ...]</code> gaps, then runs <code>writing-redteam</code> for an adversarial Staff-peer critique arguing <em>against</em> your proposal. Once you lock decisions at <code>Refine</code> and move the card to <code>Translate</code>, <code>writing-translate</code> runs.</dd>
+          <dt>Board, lane &amp; skill</dt>
+          <dd><code>writing</code>: <code>Ideas &rarr; Scaffold</code> (<code>writing-scaffold</code>) &rarr; <code>Red-Team</code> (<code>writing-redteam</code>) &rarr; <code>Refine</code> <span class="gate">your gate</span> &rarr; <code>Translate</code> (<code>writing-translate</code>) &rarr; <code>Done</code>.</dd>
+          <dt>Artifact at your gate</dt>
+          <dd>First, a structured RFC paired with an adversarial red-team memo before anyone else reads it. After <code>Refine</code>, three aligned artifacts: a <strong>1-page VP executive summary</strong>, a <strong>Senior Engineer migration guide</strong>, and a concise <strong>onboarding overview</strong>, plus an ADR stub for <code>Org Brain/adrs/</code>.</dd>
+        </dl>
+      </article>
+
+      <article class="scenario" aria-labelledby="sc-5">
+        <h3 id="sc-5">Scenario 5: Active incident timeline synthesis &amp; postmortem / runbook drift audit</h3>
+        <dl class="scenario-grid">
+          <dt>What you do</dt>
+          <dd>A high-severity incident fires while you are away from your desk. You glance at a 3-bullet summary in 20 seconds instead of scrolling 300 Slack replies — and weeks later review a monthly systemic audit.</dd>
+          <dt>What Amy, inlets &amp; dispatcher do</dt>
+          <dd>During the incident, <code>amy-inlets</code> watches <code>#inc-*</code> channels and routes updates to <code>incidents / Synthesize</code> (<code>incident-timeline</code>). Periodically, a monthly recurrence rule (<code>duty:postmortem-mine</code>) triggers <code>incident-audit</code> across <code>Org Brain/postmortems/</code> and linked runbooks.</dd>
+          <dt>Board, lane &amp; skill</dt>
+          <dd><code>incidents</code>: <code>Active &rarr; Synthesize</code> (<code>incident-timeline</code>) &rarr; <code>Observe</code> <span class="gate">your gate</span> &rarr; <code>Audit</code> (<code>incident-audit</code>) &rarr; <code>Follow-up</code> <span class="gate">your gate</span> &rarr; <code>Done</code>.</dd>
+          <dt>Artifact at your gate</dt>
+          <dd>Live, a scannable chronological timeline, active hypotheses, and a 3-bullet leadership update. Monthly, a <strong>systemic theme report</strong> across recent incidents plus a <strong>runbook drift diff</strong> flagging unkept past action items — ready to promote directly to <code>writing</code> or <code>factory</code>.</dd>
+        </dl>
+      </article>
+
+      <article class="scenario" aria-labelledby="sc-6">
+        <h3 id="sc-6">Scenario 6: Multi-week project planning, Gantt critical path &amp; Project Watchdog</h3>
+        <dl class="scenario-grid">
+          <dt>What you do</dt>
+          <dd>You lead a 10-week cross-team architecture initiative with four dependent workstreams and want an honest weekly critical-path status without manually pinging six engineers.</dd>
+          <dt>What Amy, inlets &amp; dispatcher do</dt>
+          <dd>The initiative lives on <code>projects</code> as a parent card (<code>parent_id</code>) with dated child milestones (<code>start_date</code>, <code>due_date</code>, owners from <code>Org Brain/ownership.md</code>). As linked PRs, RFCs, and chat updates flow in, <code>project-plan</code> builds the milestone DAG and the weekly <strong>Project Watchdog</strong> (<code>project-check</code>) compares target dates against real card movement to flag silent slips.</dd>
+          <dt>Board, lane &amp; skill</dt>
+          <dd><code>projects</code> (Kaban Timeline / Gantt view + <code>plan</code> / <code>check-in</code> lanes via <code>project-plan</code> &amp; <code>project-check</code>) + <code>amy-weekly</code>.</dd>
+          <dt>Artifact at your gate</dt>
+          <dd>An updated <strong>Timeline / Gantt view</strong> highlighting critical-path bottlenecks and slipped dependencies, plus a drafted <strong>Green / Yellow / Red weekly stakeholder update</strong> backed by concrete shipped PRs and revised dates.</dd>
+        </dl>
+      </article>
+    </section>
+
+    <section aria-labelledby="tools">
+      <h2 id="tools">5. How every tool fits together</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Component</th>
+              <th scope="col">Role</th>
+              <th scope="col">Code vs. AI</th>
+              <th scope="col">Credential boundary</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row"><code>Kaban</code> (Server, Web, CLI, MCP)</th>
+              <td data-label="Role">Single system of record across 6+ pluggable workflows (<code>amy</code>, <code>projects</code>, <code>reviews</code>, <code>writing</code>, <code>incidents</code>, <code>factory</code>), SQLite WAL, SSE, Overview, ETAs, Timeline/Gantt</td>
+              <td data-label="Code vs. AI">Code only</td>
+              <td data-label="Credential boundary">Scoped Kaban actor tokens only</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>kaban-dispatcher</code></th>
+              <td data-label="Role">Watches SSE across all boards, claims <code>agent</code> lanes, runs 5 harness adapters, tracks 30s ETA/stall alerts, advances cards on outcomes</td>
+              <td data-label="Code vs. AI">Code only</td>
+              <td data-label="Credential boundary"><strong>Zero</strong> inlet OAuth tokens</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>Kaban.app</code> (macOS)</th>
+              <td data-label="Role">Native desktop client for all Kaban boards, Timeline/Gantt view, human gates, Dock badge, and question notifications</td>
+              <td data-label="Code vs. AI">Code only</td>
+              <td data-label="Credential boundary">Local Kaban token only</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>Amy</code> skills &amp; <code>Org Brain</code></th>
+              <td data-label="Role">14 portable <code>SKILL.md</code> skills (including <code>kaban-hitl</code>) grounded in a private Git-backed Markdown knowledge base (<code>AGENTS.md</code>, <code>goals.md</code>, ADRs, topology, standards)</td>
+              <td data-label="Code vs. AI">Markdown + AI skills</td>
+              <td data-label="Credential boundary"><strong>Zero secrets</strong> in <code>Org Brain</code>; skills inherit scoped harness access</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>amy-inlets</code></th>
+              <td data-label="Role">Zero-dependency read-only pollers &amp; listeners (Slack, GitHub PR/Schema Radar, ICS Calendar, IMAP Email, recurrence) with 2-layer <code>external_ref</code> dedup</td>
+              <td data-label="Code vs. AI">Code only</td>
+              <td data-label="Credential boundary">Holds read-only inlet credentials (<code>token_env</code> / <code>token_cmd</code>)</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>Amy.app</code> (macOS)</th>
+              <td data-label="Role">Menu-bar + Studio client for Morning/Evening/Weekly rituals, <code>Fn Fn</code> dictation capture, quick Q&amp;A, and 1-click Kaban promotion</td>
+              <td data-label="Code vs. AI">Thin native client + local harness</td>
+              <td data-label="Credential boundary">Kaban token in macOS Keychain; optional local Q&amp;A command off by default</td>
+            </tr>
+            <tr>
+              <th scope="row">Internal Q&amp;A / MCP <em>(optional)</em></th>
+              <td data-label="Role">Optional read-only company doc &amp; org search invoked by skills or <code>Amy.app</code> via MCP or CLI</td>
+              <td data-label="Code vs. AI">External read-only tool</td>
+              <td data-label="Credential boundary">Isolated to the Always-On Work Host only</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Environment isolation</h3>
+      <p>The exact same open-source codebase runs cleanly in two separate, air-gapped instances — keeping team schemas and credentials inside the host boundary while letting you run personal projects separately with local or hosted models:</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Boundary</th>
+              <th scope="col">Always-On Work Host (VM / Mac)</th>
+              <th scope="col">Separate Personal Host</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">LLM &amp; harness</th>
+              <td data-label="Work Host">Approved org LLM gateway via <code>opencode</code> or <code>claude</code></td>
+              <td data-label="Personal Host">Local models (<code>pi</code> / <code>opencode</code>) or personal hosted APIs</td>
+            </tr>
+            <tr>
+              <th scope="row">Data &amp; Org Brain</th>
+              <td data-label="Work Host">Dedicated SQLite DB + private org <code>org-brain/</code></td>
+              <td data-label="Personal Host">Separate SQLite DB + personal knowledge vault</td>
+            </tr>
+            <tr>
+              <th scope="row">Inlets &amp; Q&amp;A</th>
+              <td data-label="Work Host">Team Slack, GitHub, calendar/email, optional Internal Q&amp;A MCP</td>
+              <td data-label="Personal Host">Personal calendar, email, and personal repositories</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section aria-labelledby="setup">
+      <h2 id="setup">6. Full setup guide: boards, Org Brain, skills, dispatcher &amp; inlets</h2>
+      <p>Follow the five steps below after installing <code>kaban</code> and <code>kaban-dispatcher</code> (<a href="../#install">Homebrew &amp; source install</a>) and cloning <code>databeets/amy</code> (and optionally <code>databeets/amy-mac</code>).</p>
+
+      <h3>Step 1. Create the six boards &amp; understand every lane flow</h3>
+      <p>Bootstrap the five Amy/context boards with one command from <code>databeets/amy</code>, then add the <code>factory</code> board (or create each explicitly via Kaban's built-in <code>--example</code> templates):</p>
+      <pre tabindex="0"><code>export KABAN_URL=http://127.0.0.1:4180 KABAN_ACTOR=owner
+
+# Creates amy, reviews, writing, incidents, and projects in one pass:
+./examples/bootstrap-boards.sh
+
+# Or create all six boards explicitly:
+kaban board create amy "Amy Chief of Staff" --example amy
+kaban board create projects "Projects &amp; Milestones" --example projects
+kaban board create reviews "Design &amp; PR Reviews" --example reviews
+kaban board create writing "Technical Writing &amp; ADRs" --example writing
+kaban board create incidents "Incident Synthesis &amp; Audits" --example incidents
+kaban board create factory "Factory" --example factory</code></pre>
+
+      <p>Each board defines its own lanes (<code>queue</code>, <code>agent</code> with pinned skill + runner profile, <code>gate</code>, <code>waiting</code>, <code>done</code>) and automatic <code>outcomes</code> moves made by <code>kaban-dispatcher</code>:</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Board</th>
+              <th scope="col">Exact lane flow &amp; skills</th>
+              <th scope="col">How cards move</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row"><code>amy</code></th>
+              <td data-label="Lane flow"><code>Inbox</code> &rarr; <code>Triage</code> (<em>skill:</em> <code>amy-triage</code>, <em>runner:</em> <code>amy-worker</code>) &rarr; <code>Decide</code> <span class="gate">gate</span> &harr; <code>Waiting</code> &rarr; <code>Done</code> (rail) + <code>Needs input</code> <span class="gate">gate</span></td>
+              <td data-label="Trigger"><code>amy-inlets</code> posts directly to <code>Triage</code> (or <code>Inbox</code>); dispatcher moves <code>Triage</code> &rarr; <code>Decide</code> on <code>done</code>, or <code>Needs input</code> on question/error.</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>projects</code></th>
+              <td data-label="Lane flow"><code>Backlog</code> (rail) &rarr; <code>Planned</code> &rarr; <code>Plan</code> (<em>skill:</em> <code>project-plan</code>, <em>runner:</em> <code>amy-worker</code>) &rarr; <code>Review</code> <span class="gate">gate</span> &rarr; <code>In progress</code> / <code>Waiting</code> &rarr; <code>Check-in</code> (<em>skill:</em> <code>project-check</code>, <em>runner:</em> <code>amy-worker</code>) &rarr; <code>Review</code> <span class="gate">gate</span> &rarr; <code>Done</code> (rail) + <code>Needs input</code> <span class="gate">gate</span></td>
+              <td data-label="Trigger">Owner drags <code>Planned</code> &rarr; <code>Plan</code> to build the milestone DAG + Gantt; later moves active or waiting work to <code>Check-in</code> for critical-path health &amp; G/Y/R drafts.</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>reviews</code></th>
+              <td data-label="Lane flow"><code>Backlog</code> (rail) &rarr; <code>Inbox</code> &rarr; <code>Brief</code> (<em>skill:</em> <code>review-brief</code>, <em>runner:</em> <code>context-analyst</code>) &rarr; <code>Critique</code> (<em>skill:</em> <code>review-critique</code>, <em>runner:</em> <code>context-analyst</code>) &rarr; <code>Review</code> <span class="gate">gate</span> &harr; <code>Waiting</code> &rarr; <code>Done</code> (rail) + <code>Needs input</code> <span class="gate">gate</span></td>
+              <td data-label="Trigger"><code>amy-inlets</code> routes RFC links &amp; GitHub PRs to <code>Brief</code> (or owner drags from <code>Inbox</code>); dispatcher chains <code>Brief &rarr; Critique &rarr; Review</code> automatically.</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>writing</code></th>
+              <td data-label="Lane flow"><code>Ideas</code> (rail) &rarr; <code>Scaffold</code> (<em>skill:</em> <code>writing-scaffold</code>, <em>runner:</em> <code>context-analyst</code>) &rarr; <code>Red-team</code> (<em>skill:</em> <code>writing-redteam</code>, <em>runner:</em> <code>context-analyst</code>) &rarr; <code>Refine</code> <span class="gate">gate</span> &rarr; <code>Translate</code> (<em>skill:</em> <code>writing-translate</code>, <em>runner:</em> <code>context-analyst</code>) &rarr; <code>Done</code> (rail) + <code>Needs input</code> <span class="gate">gate</span></td>
+              <td data-label="Trigger">Owner moves a rough note or voice memo from <code>Ideas</code> &rarr; <code>Scaffold</code>; dispatcher chains <code>Scaffold &rarr; Red-team &rarr; Refine</code>. After human edits, owner moves <code>Refine &rarr; Translate</code>.</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>incidents</code></th>
+              <td data-label="Lane flow"><code>Active</code> &rarr; <code>Synthesize</code> (<em>skill:</em> <code>incident-timeline</code>, <em>runner:</em> <code>context-analyst</code>) &rarr; <code>Observe</code> <span class="gate">gate</span> &rarr; <code>Audit</code> (<em>skill:</em> <code>incident-audit</code>, <em>runner:</em> <code>context-analyst</code>) &rarr; <code>Follow-up</code> <span class="gate">gate</span> &rarr; <code>Done</code> (rail) + <code>Needs input</code> <span class="gate">gate</span></td>
+              <td data-label="Trigger"><code>#inc-*</code> Slack updates land in <code>Synthesize</code> &rarr; <code>Observe</code>. Monthly recurrence rules (or owner) trigger <code>Audit</code> across postmortems &amp; runbooks &rarr; <code>Follow-up</code>.</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>factory</code></th>
+              <td data-label="Lane flow"><code>Backlog</code> (rail) &rarr; <code>Inbox</code> &rarr; <code>Propose</code> (<em>skill:</em> <code>openspec-propose</code>, <em>runner:</em> <code>planner</code>) &rarr; <code>Approve</code> <span class="gate">gate</span> &rarr; <code>Implement</code> (<em>skill:</em> <code>openspec-apply</code>, <em>runner:</em> <code>sandboxed-builder</code>) &rarr; <code>Verify</code> <span class="gate">gate</span> &rarr; <code>Land</code> (<em>skill:</em> <code>kaban-land</code>, <em>runner:</em> <code>lander</code>) &rarr; <code>Archive</code> (rail) + <code>Needs input</code> <span class="gate">gate</span></td>
+              <td data-label="Trigger">Owner moves <code>Inbox &rarr; Propose</code>, approves spec/design at <code>Approve</code>, verifies tests/evidence at <code>Verify</code>, and lets <code>Land</code> merge the worktree branch.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Step 2. Initialize your private Org Brain</h3>
+      <p>Copy <code>org-brain-template/</code> from <code>databeets/amy</code> into a private repository (zero secrets — keep tokens in macOS Keychain or restricted config files) and fill in your architectural principles, quarterly goals, and team ownership:</p>
+      <pre tabindex="0"><code>cp -R org-brain-template /path/to/org-brain
+cd /path/to/org-brain
+git init -b main</code></pre>
+      <pre tabindex="0"><code>org-brain/
+├── AGENTS.md                        # Architectural taste, review rules, draft-only invariants
+├── goals.md                         # Current quarter's Top 3–5 objectives &amp; key results
+├── ownership.md                     # Teams, services, domains, on-call rotations
+├── standards/
+│   └── architecture-checklist.md    # SRE, Security, FinOps, and Socratic coaching criteria
+├── topology/
+│   └── README.md                    # System boundaries &amp; Mermaid service/data-flow maps
+├── adrs/
+│   └── 0000-template.md             # Standard RFC / ADR template for writing-scaffold
+├── projects/
+│   └── README.md                    # Initiative briefs &amp; Mermaid Gantt plans
+├── postmortems/
+│   └── README.md                    # Past incidents mined by incident-audit
+└── daily/
+    └── README.md                    # Daily ritual logs (YYYY-MM-DD.md)</code></pre>
+
+      <h3>Step 3. Install all 14 portable skills (including <code>kaban-hitl</code>)</h3>
+      <p>Run <code>install-skills.sh</code> from <code>databeets/amy</code> to populate both <code>kaban-dispatcher</code>'s flat <code>&lt;skills_dir&gt;/&lt;name&gt;.md</code> layout and interactive <code>.agents/skills/&lt;name&gt;/SKILL.md</code> discovery inside your Org Brain (pass <code>--symlink</code> if tracking updates from your local clone):</p>
+      <pre tabindex="0"><code>./scripts/install-skills.sh --symlink \
+  --dispatcher-dir "$(brew --prefix)/etc/kaban-dispatcher/skills" \
+  --agents-dir /path/to/org-brain/.agents/skills</code></pre>
+      <ul class="parts">
+        <li><strong>10 background board skills</strong> (invoked headless by <code>kaban-dispatcher</code>): <code>amy-triage</code>, <code>project-plan</code>, <code>project-check</code>, <code>review-brief</code>, <code>review-critique</code>, <code>writing-scaffold</code>, <code>writing-redteam</code>, <code>writing-translate</code>, <code>incident-timeline</code>, and <code>incident-audit</code>.</li>
+        <li><strong>3 interactive ritual skills</strong> (invoked in <code>Amy.app</code> or your CLI harness inside <code>org-brain</code>): <code>amy-morning</code>, <code>amy-evening</code>, and <code>amy-weekly</code>.</li>
+        <li><strong>1 async human-in-the-loop skill (<code>kaban-hitl</code>)</strong>: redirects blocking questions from any interactive terminal session onto Kaban (posting a structured <code>--question</code> comment, moving the card to <code>Needs input</code> on <code>amy</code> or the active board, and running <code>kaban card wait</code>) so your answer in <code>Kaban.app</code> or Web <code>/overview</code> unblocks the agent cleanly without stalling a terminal.</li>
+      </ul>
+
+      <h3>Step 4. Wire <code>kaban-dispatcher.toml</code> across context &amp; factory boards</h3>
+      <p>Notice the deliberate split in <code>kaban-dispatcher.toml</code>: <code>amy-worker</code> and <code>context-analyst</code> set <code>worktree = false</code> and point <code>workdir</code> at your Org Brain so context synthesis never touches code repos, whereas <code>factory</code> profiles set <code>repos_dir</code> and isolate code edits inside per-card git worktrees. Starter files for both OpenCode and Claude Code live in <code>databeets/amy/examples/</code>; you can also mix adapters per profile (<code>opencode</code>, <code>claude</code>, <code>antigravity</code>, <code>pi</code>, or <code>command</code>):</p>
+      <pre tabindex="0"><code>actor = "dispatcher"
+boards = ["amy", "projects", "reviews", "writing", "incidents", "factory"]
+state_dir = "state"
+skills_dir = "skills"
+max_runs = 4
+
+[server]
+url = "http://127.0.0.1:4180"
+
+# --- Non-worktree Org Brain profiles (amy, projects, reviews, writing, incidents) ---
+[profiles.amy-worker]
+adapter = "opencode"                 # or "claude", "antigravity", "pi"
+reporter = "agent:amy-worker"
+workdir = "/path/to/org-brain"
+model = "provider/model"
+agent = "plan"
+skip_permissions = true
+worktree = false
+max_parallel = 2
+default_eta_seconds = 120
+
+[profiles.context-analyst]
+adapter = "claude"                   # mix harnesses freely per profile
+reporter = "agent:context-analyst"
+workdir = "/path/to/org-brain"
+model = "claude-opus-4-6"
+effort = "high"
+permission_mode = "plan"
+max_budget_usd = 5.0
+worktree = false
+max_parallel = 2
+default_eta_seconds = 240
+
+# --- Worktree code-delivery profiles (factory board) ---
+[profiles.planner]
+adapter = "antigravity"              # launches `agy` headless
+reporter = "agent:planner"
+model = "gemini-3-pro"
+mode = "plan"
+repos_dir = "/path/to/your/repos"
+worktree = false
+max_parallel = 2
+
+[profiles.sandboxed-builder]
+adapter = "pi"                       # e.g. local Ollama / Pi coding agent
+reporter = "agent:builder"
+provider = "ollama"
+model = "qwen3-coder:32b"
+repos_dir = "/path/to/your/repos"
+worktree = true
+cleanup_worktree = "on-done"
+max_parallel = 2
+
+[profiles.lander]
+adapter = "opencode"
+reporter = "agent:lander"
+model = "provider/model"
+agent = "build"
+skip_permissions = true
+repos_dir = "/path/to/your/repos"
+worktree = false
+max_parallel = 1</code></pre>
+      <p>Lock down file permissions (<code>chmod 600</code> is enforced by <code>kaban-dispatcher</code>), validate every board's lanes and skills, and start the service:</p>
+      <pre tabindex="0"><code>chmod 600 "$(brew --prefix)/etc/kaban-dispatcher/kaban-dispatcher.toml"
+kaban-dispatcher --config "$(brew --prefix)/etc/kaban-dispatcher/kaban-dispatcher.toml" --check
+brew services start databeets/tap/kaban-dispatcher</code></pre>
+
+      <h3>Step 5. Enable <code>amy-inlets</code> &amp; <code>Amy.app</code></h3>
+      <p><code>amy-inlets</code> is a zero-dependency Python 3.12+ daemon whose example config (<code>inlets/examples/inlets.toml</code>) routes external read-only signals and recurrence duties deterministically via <code>external_ref</code>:</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Inlet</th>
+              <th scope="col">Signals watched (read-only)</th>
+              <th scope="col">Default Kaban route &amp; metadata</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row"><code>slack</code></th>
+              <td data-label="Signals">Saved items (<code>stars.list</code>), DMs, mentions, and configured channels (never calls <code>chat.postMessage</code>)</td>
+              <td data-label="Route">Saves/DMs/mentions &rarr; <code>amy / triage</code>; <code>^(architecture|rfcs)$</code> &rarr; <code>reviews / brief</code>; <code>^inc-</code> &rarr; <code>incidents / synthesize</code></td>
+            </tr>
+            <tr>
+              <th scope="row"><code>github</code></th>
+              <td data-label="Signals">Review requests + PRs touching OpenAPI, Protobuf, SQL migrations, GraphQL, or Avro schemas</td>
+              <td data-label="Route"><code>reviews / brief</code> tagged <code>type = "duty:pr-review"</code>, deduped on <code>gh-pr:&lt;owner&gt;/&lt;repo&gt;#&lt;n&gt;:&lt;head_sha&gt;</code></td>
+            </tr>
+            <tr>
+              <th scope="row"><code>recurrence</code></th>
+              <td data-label="Signals">Declarative <code>daily</code>, <code>weekly</code>, <code>monthly</code>, and <code>interval_minutes</code> rules in TOML/YAML</td>
+              <td data-label="Route">Morning/evening/weekly/watchdog &rarr; <code>amy / triage</code>; monthly postmortem mining (<code>duty:postmortem-mine</code>) &rarr; <code>incidents / audit</code></td>
+            </tr>
+            <tr>
+              <th scope="row"><code>calendar</code></th>
+              <td data-label="Signals">ICS feeds or local <code>.ics</code> files (filtered for solo/focus/OOO blocks)</td>
+              <td data-label="Route"><code>amy / triage</code> with <code>due_date</code> populated for today's meetings</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>email</code></th>
+              <td data-label="Signals">IMAP mailboxes opened with <code>readonly=True</code> and <code>BODY.PEEK[]</code> (never marks messages read)</td>
+              <td data-label="Route">Flagged threads &rarr; <code>amy / triage</code> deduped by normalized Message-ID</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>Validate your <code>inlets.toml</code> (secrets come strictly from <code>token_env</code> or Keychain/CLI <code>token_cmd</code>), preview with <code>--dry-run</code>, and run as a background service using the shipped templates in <code>inlets/examples/launchd/</code> or <code>inlets/examples/systemd/</code>:</p>
+      <pre tabindex="0"><code>cp inlets/examples/inlets.toml /path/to/amy-inlets/inlets.toml
+chmod 600 /path/to/amy-inlets/inlets.toml
+PYTHONPATH=inlets/src python3 -m amy_inlets validate --config /path/to/amy-inlets/inlets.toml
+PYTHONPATH=inlets/src python3 -m amy_inlets run --config /path/to/amy-inlets/inlets.toml --once --dry-run
+PYTHONPATH=inlets/src python3 -m amy_inlets run --config /path/to/amy-inlets/inlets.toml
+# Or install the CLI directly: uv tool install --editable ./inlets</code></pre>
+
+      <p>Finally, build and install <code>Amy.app</code> from <code>databeets/amy-mac</code> (macOS 15+, Swift 6). Open <strong>Settings…</strong> (<code>⌘,</code>) to set your Kaban URL (<code>http://127.0.0.1:4180</code>), Org Brain path, skills directory, and default harness (optional internal Q&amp;A commands remain blank by default):</p>
+      <pre tabindex="0"><code>./scripts/build.sh &amp;&amp; ./scripts/install.sh
+open ~/Applications/Amy.app</code></pre>
+
+      <div class="callout">
+        <p class="callout-title">Ready to install?</p>
+        <p>Start with the Homebrew &amp; quick-start commands on the main page to bring up Kaban and <code>kaban-dispatcher</code> in a few minutes.</p>
+        <p><a class="cta-link" href="../#install">Go to Install &amp; quick start &rarr;</a></p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>databeets · Static site: no cookies, no tracking, no scripts, and nothing is loaded from other origins.</p>
+  </footer>
+</body>
+</html>
