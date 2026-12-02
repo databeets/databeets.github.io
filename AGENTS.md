@@ -2,8 +2,8 @@
 
 Instructions for AI coding agents working in this repository.
 
-- This repository is local only until the owner says publish. Never add a remote, push, or create a GitHub repository, and never change GitHub or DNS settings. Commit only when the owner asks. Publishing follows the runbook in `README.md`, step by step, on the owner's word.
-- Specs first: a change to what the site says or does is written as an OpenSpec change and approved before it is built. Small fixes to wording the owner asked for are the exception.
+- Public repository on `github.com/databeets` (GitHub Pages for `databeets.xyz`). Commit and push only when the owner asks, and never change GitHub or DNS settings without the owner's explicit request.
+- OpenSpec is not required for every change; use it only when explicitly requested for larger changes. Keep site claims aligned with the actual repositories, OpenAPI snapshots, and test suites.
 - This becomes a public website. Privacy rules:
   - No personal names, e-mail addresses, account names, host names, private network addresses or private paths, in pages, assets, file metadata, specs or code.
   - Nothing about the owner's job or the company he works for, and nothing that tells where or for whom a setup is used.
