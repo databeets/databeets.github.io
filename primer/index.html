@@ -351,7 +351,7 @@
 
     <section aria-labelledby="setup">
       <h2 id="setup">6. Full setup guide: boards, Org Brain, skills, dispatcher &amp; inlets</h2>
-      <p>Follow the five steps below after installing <code>kaban</code> and <code>kaban-dispatcher</code> (<a href="../#install">Homebrew &amp; source install</a>) and cloning <code>databeets/amy</code> (and optionally <code>databeets/amy-mac</code>).</p>
+      <p>Follow the five steps below after installing the stack via Homebrew (<code>brew tap databeets/tap</code>, <code>brew trust databeets/tap</code>, then <code>kaban</code>, <code>kaban-dispatcher</code>, <code>amy-inlets</code>, <code>kaban-mac</code>, and <code>amy-mac</code>; see <a href="../#install">Install &amp; quick start</a>) or from source. Homebrew's <code>kaban</code> service listens on <code>http://127.0.0.1:4180</code> while <code>Kaban.app</code> defaults to <code>4100</code>, so open <code>Kaban.app</code> <strong>Settings&hellip;</strong> (<code>&#8984;,</code>) and set <strong>Server address</strong> to <code>http://127.0.0.1:4180</code>.</p>
 
       <h3>Step 1. Create the six boards &amp; understand every lane flow</h3>
       <p>Bootstrap the five Amy/context boards with one command from <code>databeets/amy</code>, then add the <code>factory</code> board (or create each explicitly via Kaban's built-in <code>--example</code> templates):</p>
@@ -449,7 +449,7 @@ git init -b main</code></pre>
 
       <h3>Step 4. Wire <code>kaban-dispatcher.toml</code> across context &amp; factory boards</h3>
       <p>Notice the deliberate split in <code>kaban-dispatcher.toml</code>: <code>amy-worker</code> and <code>context-analyst</code> set <code>worktree = false</code> and point <code>workdir</code> at your Org Brain so context synthesis never touches code repos, whereas <code>factory</code> profiles set <code>repos_dir</code> and isolate code edits inside per-card git worktrees. Starter files for both OpenCode and Claude Code live in <code>databeets/amy/examples/</code>; you can also mix adapters per profile (<code>opencode</code>, <code>claude</code>, <code>antigravity</code>, <code>pi</code>, or <code>command</code>):</p>
-      <p class="note"><strong>YOLO mode &mdash; buyer beware:</strong> The example profiles below set <code>skip_permissions = true</code> so headless runs do not hang on interactive prompts. That grants the AI harness broad local shell and file access inside its working directory/worktree; leave it off (or scope <code>allowed_tools</code> / read-only <code>permission_mode = "plan"</code>) until Kaban actor identity is enabled and runners operate inside a real sandbox or scoped repo boundary.</p>
+      <p class="note"><strong>YOLO mode &mdash; buyer beware:</strong> The example profiles below set <code>skip_permissions = true</code> so headless runs do not hang on interactive prompts. Nothing keeps a harness inside its working directory or worktree without a real OS sandbox: skipping permission prompts grants broad local shell and file access across whatever your user account can reach. Leave it off (or scope <code>allowed_tools</code> / read-only <code>permission_mode = "plan"</code>) until Kaban actor identity is on and runners operate inside a real sandbox and scoped repo boundary.</p>
       <pre tabindex="0"><code>actor = "dispatcher"
 boards = ["amy", "projects", "reviews", "writing", "incidents", "factory"]
 state_dir = "state"
@@ -466,7 +466,7 @@ reporter = "agent:amy-worker"
 workdir = "/path/to/org-brain"
 model = "provider/model"
 agent = "plan"
-skip_permissions = true              # YOLO mode — buyer beware
+skip_permissions = true              # YOLO mode — broad local shell/file access; buyer beware
 worktree = false
 max_parallel = 2
 default_eta_seconds = 120
@@ -508,7 +508,7 @@ adapter = "opencode"
 reporter = "agent:lander"
 model = "provider/model"
 agent = "build"
-skip_permissions = true              # YOLO mode — buyer beware
+skip_permissions = true              # YOLO mode — broad local shell/file access; buyer beware
 repos_dir = "/path/to/your/repos"
 worktree = false
 max_parallel = 1</code></pre>
@@ -559,15 +559,15 @@ brew services start databeets/tap/kaban-dispatcher</code></pre>
         </table>
       </div>
 
-      <p>Validate your <code>inlets.toml</code> (secrets come strictly from <code>token_env</code> or CLI <code>token_cmd</code>, such as macOS <code>security</code>), preview with <code>--dry-run</code>, and run as a background service using the shipped templates in <code>inlets/examples/launchd/</code> or <code>inlets/examples/systemd/</code>:</p>
+      <p>Install <code>amy-inlets</code> and <code>Amy.app</code> via Homebrew (<code>brew install databeets/tap/amy-inlets</code> and <code>brew install --cask databeets/tap/amy-mac</code>) or from source. Validate your <code>inlets.toml</code> (secrets come strictly from <code>token_env</code> or CLI <code>token_cmd</code>, such as macOS <code>security</code>), preview with <code>--dry-run</code>, and run as a background service using Homebrew or the shipped templates in <code>inlets/examples/launchd/</code> or <code>inlets/examples/systemd/</code>:</p>
       <pre tabindex="0"><code>cp inlets/examples/inlets.toml /path/to/amy-inlets/inlets.toml
 chmod 600 /path/to/amy-inlets/inlets.toml
 PYTHONPATH=inlets/src python3 -m amy_inlets validate --config /path/to/amy-inlets/inlets.toml
 PYTHONPATH=inlets/src python3 -m amy_inlets run --config /path/to/amy-inlets/inlets.toml --once --dry-run
 PYTHONPATH=inlets/src python3 -m amy_inlets run --config /path/to/amy-inlets/inlets.toml
-# Or install the CLI directly: uv tool install --editable ./inlets</code></pre>
+# Or install via Homebrew (`databeets/tap/amy-inlets`) or editable CLI (`uv tool install --editable ./inlets`)</code></pre>
 
-      <p>Finally, build and install <code>Amy.app</code> from <code>databeets/amy-mac</code> (macOS 15+, Swift 6; currently ad-hoc signed, not notarized, so macOS Gatekeeper will prompt on first launch &mdash; right-click &rarr; Open or clear quarantine). Open <strong>Settings…</strong> (<code>⌘,</code>) to set your Kaban URL (<code>http://127.0.0.1:4180</code>), Org Brain path, skills directory, and default harness (optional internal Q&amp;A commands remain blank by default):</p>
+      <p>For <code>Amy.app</code> (macOS 15+, Swift 6; installed via <code>brew install --cask databeets/tap/amy-mac</code> or built from source in <code>databeets/amy-mac</code>; currently ad-hoc signed, not notarized, so macOS Gatekeeper will prompt on first launch &mdash; right-click &rarr; Open or clear quarantine), open <strong>Settings…</strong> (<code>⌘,</code>) to verify your Kaban URL (<code>http://127.0.0.1:4180</code>), Org Brain path, skills directory, and default harness (optional internal Q&amp;A commands remain blank by default):</p>
       <pre tabindex="0"><code>./scripts/build.sh &amp;&amp; ./scripts/install.sh
 open ~/Applications/Amy.app</code></pre>
 

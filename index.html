@@ -32,7 +32,7 @@
       <h1 id="title">AI factory</h1>
       <p class="lede">A system for getting software and engineering leadership work done with AI agents, where a person still makes every decision that matters.</p>
       <p>Signals such as a chat message, a pull request or an incident become cards on a kanban board. Moving a card to the next lane starts AI agents that plan, build and verify the work. The person running the factory decides at explicit gates: nothing is built before its plan is approved, and nothing is accepted before its evidence has been checked.</p>
-      <p class="note"><strong>Status, 1 December 2026:</strong> Kaban (server, CLI, MCP, Web UI with Timeline/Gantt view and pluggable workflows), <code>kaban-dispatcher</code>, <code>Kaban.app</code>, <code>Amy</code> (Org Brain starter, 14 skills, <code>amy-inlets</code>), and <code>Amy.app</code> are built and tested locally. Install Kaban and the dispatcher via Homebrew (<a href="#install">below</a>) and Amy components from source; issue-tracker sync remains planned.</p>
+      <p class="note"><strong>Status, 1 December 2026:</strong> Kaban (server, CLI, MCP, Web UI with Timeline/Gantt view and pluggable workflows), <code>kaban-dispatcher</code>, <code>Kaban.app</code>, <code>Amy</code> (Org Brain starter, 14 skills, <code>amy-inlets</code>), and <code>Amy.app</code> are built and tested locally. Install Kaban, dispatcher, and Amy components via Homebrew (<a href="#install">below</a>) or from source; issue-tracker sync remains planned.</p>
 
       <aside class="callout" aria-labelledby="primer-callout-title">
         <p class="callout-title" id="primer-callout-title">Principal Engineer Primer</p>
@@ -107,12 +107,15 @@
     <section aria-labelledby="install">
       <h2 id="install">Install &amp; quick start</h2>
 
-      <h3>1. Install Kaban &amp; Dispatcher</h3>
+      <h3>1. Install Kaban, Dispatcher &amp; Amy</h3>
       <pre tabindex="0"><code>brew tap databeets/tap
+brew trust databeets/tap
 brew install databeets/tap/kaban databeets/tap/kaban-dispatcher
+brew install databeets/tap/amy-inlets
 brew install --cask databeets/tap/kaban-mac
+brew install --cask databeets/tap/amy-mac
 brew services start databeets/tap/kaban</code></pre>
-      <p class="small"><code>kaban-mac</code> requires macOS 26 Tahoe and is currently <strong>ad-hoc signed (not notarized)</strong>, so macOS Gatekeeper will prompt on first launch (right-click &rarr; Open, or run <code>xattr -dr com.apple.quarantine /Applications/Kaban.app</code>; or open the Web UI at <code>http://127.0.0.1:4180/</code>). Installing from source? Run <code>kaban-server</code> and <code>uv tool install --editable ./cli</code> from <code>databeets/kaban</code>, and <code>uv sync &amp;&amp; uv run kaban-dispatcher</code> from <code>databeets/kaban-dispatcher</code> (or pass <code>--HEAD</code> to Homebrew).</p>
+      <p class="small"><code>brew trust databeets/tap</code> is required by Homebrew 7. Homebrew's <code>kaban</code> service listens on <code>http://127.0.0.1:4180</code>; <code>Kaban.app</code> defaults to <code>4100</code>, so open its <strong>Settings&hellip;</strong> (<code>&#8984;,</code>) and set <strong>Server address</strong> to <code>http://127.0.0.1:4180</code> (<code>Amy.app</code> defaults to <code>4180</code>). Both <code>kaban-mac</code> (macOS 26+) and <code>amy-mac</code> (macOS 15+) are <strong>ad-hoc signed (not notarized)</strong>: on first launch, right-click &rarr; Open or run <code>xattr -dr com.apple.quarantine /Applications/Kaban.app /Applications/Amy.app</code> (or use <code>http://127.0.0.1:4180/</code>). From source: run <code>kaban-server</code> and <code>uv tool install --editable ./cli</code> in <code>databeets/kaban</code>, and <code>uv sync &amp;&amp; uv run kaban-dispatcher</code> in <code>databeets/kaban-dispatcher</code> (or pass <code>--HEAD</code>).</p>
 
       <h3>2. Create your boards</h3>
       <p>Create the software-factory board and the five Principal/Amy boards from Kaban's built-in <code>--example</code> templates (or run <code>./examples/bootstrap-boards.sh</code> from <code>databeets/amy</code>):</p>
@@ -131,7 +134,7 @@ kaban board create incidents "Incident Synthesis &amp; Audits" --example inciden
   --dispatcher-dir "$(brew --prefix)/etc/kaban-dispatcher/skills" \
   --agents-dir /path/to/org-brain/.agents/skills</code></pre>
       <p>Save <code>$(brew --prefix)/etc/kaban-dispatcher/kaban-dispatcher.toml</code> (pick <code>opencode</code>, <code>claude</code>, <code>antigravity</code>, <code>pi</code>, or <code>command</code>; full starter configs live in <code>databeets/amy/examples/</code>):</p>
-      <p class="note"><strong>YOLO mode &mdash; buyer beware:</strong> The starter snippet below uses <code>skip_permissions = true</code> so headless runs do not hang on interactive prompts. That grants the harness broad local shell and file access inside its working directory/worktree; keep it off (or scope tools/read-only mode) until Kaban actor identity is enabled and runners sit inside a real sandbox or scoped repo boundary.</p>
+      <p class="note"><strong>YOLO mode &mdash; buyer beware:</strong> The snippet below sets <code>skip_permissions = true</code> so headless runs do not hang on prompts. Nothing enforces a working-directory boundary without a real OS sandbox: skipping permission prompts grants broad local shell and file access. Keep it off (or scope read-only tools) until Kaban actor identity is on and runners sit inside a real sandbox / scoped repo boundary.</p>
       <pre tabindex="0"><code>actor = "dispatcher"
 boards = ["factory", "amy", "projects", "reviews", "writing", "incidents"]
 skills_dir = "skills"
@@ -144,7 +147,7 @@ adapter = "opencode"
 reporter = "agent:planner"
 model = "provider/model"
 agent = "plan"
-skip_permissions = true   # YOLO mode — buyer beware
+skip_permissions = true   # YOLO — broad local shell/file access
 repos_dir = "/path/to/your/repos"
 max_parallel = 2
 
@@ -153,7 +156,7 @@ adapter = "opencode"
 reporter = "agent:builder"
 model = "provider/model"
 agent = "build"
-skip_permissions = true   # YOLO mode — buyer beware
+skip_permissions = true   # YOLO — broad local shell/file access
 repos_dir = "/path/to/your/repos"
 worktree = true
 cleanup_worktree = "on-done"
@@ -165,7 +168,7 @@ reporter = "agent:amy-worker"
 workdir = "/path/to/org-brain"
 model = "provider/model"
 agent = "plan"
-skip_permissions = true   # YOLO mode — buyer beware
+skip_permissions = true   # YOLO — broad local shell/file access
 worktree = false
 max_parallel = 2</code></pre>
       <p>Lock down file permissions, validate the configuration, and start the daemon:</p>
@@ -174,14 +177,12 @@ kaban-dispatcher --config "$(brew --prefix)/etc/kaban-dispatcher/kaban-dispatche
 brew services start databeets/tap/kaban-dispatcher</code></pre>
 
       <h3>4. Optional: enable <code>amy-inlets</code> &amp; <code>Amy.app</code></h3>
-      <p>In <code>databeets/amy</code>, configure read-only signal ingestion and recurrence rules (zero external Python dependencies, Python 3.12+):</p>
-      <pre tabindex="0"><code>cp inlets/examples/inlets.toml /path/to/amy-inlets/inlets.toml
-chmod 600 /path/to/amy-inlets/inlets.toml
-PYTHONPATH=inlets/src python3 -m amy_inlets validate --config /path/to/amy-inlets/inlets.toml
-PYTHONPATH=inlets/src python3 -m amy_inlets run --config /path/to/amy-inlets/inlets.toml --once --dry-run</code></pre>
-      <p>To add the native macOS menu-bar and Studio client (macOS 15+, Swift 6; currently ad-hoc signed, not notarized, so Gatekeeper will prompt on first launch &mdash; right-click &rarr; Open or clear quarantine), build and install <code>Amy.app</code> from <code>databeets/amy-mac</code>:</p>
-      <pre tabindex="0"><code>./scripts/build.sh &amp;&amp; ./scripts/install.sh
-open ~/Applications/Amy.app</code></pre>
+      <p>Configure read-only ingestion and recurrence with <code>amy-inlets</code> (Python 3.12+ stdlib only):</p>
+      <pre tabindex="0"><code>cp "$(brew --prefix)/share/amy/inlets-examples/inlets.toml" "$(brew --prefix)/etc/amy-inlets/inlets.toml"
+chmod 600 "$(brew --prefix)/etc/amy-inlets/inlets.toml"
+amy-inlets validate --config "$(brew --prefix)/etc/amy-inlets/inlets.toml"
+amy-inlets run --config "$(brew --prefix)/etc/amy-inlets/inlets.toml" --once --dry-run</code></pre>
+      <p>Open <code>/Applications/Amy.app</code> (clear quarantine if needed; from source in <code>databeets/amy-mac</code>: <code>./scripts/build.sh &amp;&amp; ./scripts/install.sh</code>).</p>
 
       <aside class="callout" aria-labelledby="next-primer">
         <p class="callout-title" id="next-primer">Next: see the full Principal Engineer workflow</p>
@@ -190,8 +191,8 @@ open ~/Applications/Amy.app</code></pre>
       </aside>
 
       <h3>5. Updating Homebrew packages</h3>
-      <pre tabindex="0"><code>brew update &amp;&amp; brew upgrade databeets/tap/kaban databeets/tap/kaban-dispatcher
-brew upgrade --cask databeets/tap/kaban-mac
+      <pre tabindex="0"><code>brew update &amp;&amp; brew upgrade databeets/tap/kaban databeets/tap/kaban-dispatcher databeets/tap/amy-inlets
+brew upgrade --cask databeets/tap/kaban-mac databeets/tap/amy-mac
 brew services restart databeets/tap/kaban databeets/tap/kaban-dispatcher</code></pre>
     </section>
   </main>
