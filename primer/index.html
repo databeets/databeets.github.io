@@ -7,7 +7,7 @@
   <meta name="referrer" content="no-referrer">
   <meta name="color-scheme" content="light dark">
   <title>Principal Engineer Primer — Databeets</title>
-  <meta name="description" content="How a Principal or Staff Engineer operates across Laptop, iPhone, and an Always-On Host using Kaban, kaban-dispatcher, Amy, amy-inlets, and Org Brain — with full 6-board setup instructions.">
+  <meta name="description" content="How a Principal or Staff Engineer operates across Laptop, iPhone, and an Always-On Host using Kaban, kaban-dispatcher, Amy, amy-inlets, and Org Brain — with full board setup instructions.">
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="../assets/favicon-32.png" type="image/png" sizes="32x32">
   <link rel="icon" href="../assets/favicon-16.png" type="image/png" sizes="16x16">
@@ -97,7 +97,7 @@
       <h3>Three architectural invariants</h3>
       <ol class="invariants">
         <li><strong>Code-only inlets and dispatcher (zero AI in plumbing).</strong> <code>amy-inlets</code> polls and listens strictly read-only and deduplicates via <code>external_ref</code>; <code>kaban-dispatcher</code> watches SSE, claims agent lanes, and monitors ETAs and stalls. AI runs only inside short-lived, auditable skill sessions.</li>
-        <li><strong>Kaban is the single system of record.</strong> Every incoming signal, RFC review, writing draft, incident timeline, project milestone, and software change lives on one of six pluggable boards with explicit human gates.</li>
+        <li><strong>Kaban is the single system of record.</strong> Every incoming signal, personal capture, RFC review, writing draft, incident timeline, project milestone, and software change lives on a dedicated pluggable board with explicit human gates.</li>
         <li><strong>Draft-only by default.</strong> Background agents never post to Slack, send emails, update calendars, or comment on PRs. Outbound text is labeled <code>DRAFT — DO NOT AUTO-SEND</code> and waits at a human gate for you to approve, edit, or discard.</li>
       </ol>
     </section>
@@ -114,9 +114,9 @@
       </figure>
 
       <ul class="parts" id="arch-zones">
-        <li><strong>Top — Multimodal human surfaces (Laptop + iPhone).</strong> On Laptop during deep work, you use <code>Kaban.app</code> / Web UI (all 6 boards, Timeline/Gantt view, cross-board Overview, Dock badges), <code>Amy.app</code> (macOS menu-bar rituals, dictation, quick Q&amp;A), and your IDE &amp; Terminal. On iPhone on the go, you capture rough voice brain-dumps, skim 1-page briefs and ETAs, approve clean gates, or star Slack threads to queue them.</li>
-        <li><strong>Left — Work inlets (<code>amy-inlets</code>, code only, read-only).</strong> Holds read-only tokens (<code>token_env</code> / <code>token_cmd</code>), polls or listens to Slack, ICS Calendar, IMAP Email, GitHub PR &amp; Schema Radar, and declarative YAML/TOML recurrence schedules, computes deterministic <code>external_ref</code> keys so re-polls never duplicate cards, and posts normalized cards into the target Kaban board.</li>
-        <li><strong>Center — Always-On Host (macOS / Linux VM, isolated from home).</strong> Hosts <code>Kaban</code> as the single system of record across six pluggable boards (<code>amy</code>, <code>projects</code>, <code>reviews</code>, <code>writing</code>, <code>incidents</code>, <code>factory</code>), code-only <code>kaban-dispatcher</code> watching SSE with zero inlet tokens, short-lived AI harness sessions (<code>opencode</code>, <code>claude</code>, <code>antigravity</code>, <code>pi</code>, or custom command) with optional read-only <strong>Internal Q&amp;A / MCP</strong>, and the versioned Markdown <strong>Org Brain</strong> repo.</li>
+        <li><strong>Top — Multimodal human surfaces (Laptop + iPhone).</strong> On Laptop during deep work, you use <code>Kaban.app</code> / Web UI (all boards, Timeline/Gantt view, cross-board Overview, Dock badges), <code>Amy.app</code> (macOS menu-bar rituals, instant Slack capture, parked walkthrough, dictation, quick Q&amp;A), and your IDE &amp; Terminal. On iPhone on the go, you capture rough voice brain-dumps, skim 1-page briefs and ETAs, approve clean gates, or star/react to Slack threads to queue them.</li>
+        <li><strong>Left — Work inlets (<code>amy-inlets</code>, code only, read-only).</strong> Holds read-only tokens (<code>token_env</code> / <code>token_cmd</code>), polls or listens to Slack (including real-time <code>slack-watch</code> reaction/VIP streams), ICS Calendar, IMAP Email, GitHub PR &amp; Schema Radar, and declarative YAML/TOML recurrence schedules, computes deterministic <code>external_ref</code> keys so re-polls never duplicate cards, and posts normalized cards into the target Kaban board.</li>
+        <li><strong>Center — Always-On Host (macOS / Linux VM, isolated from home).</strong> Hosts <code>Kaban</code> as the single system of record across pluggable boards (<code>personal</code>, <code>amy</code>, <code>projects</code>, <code>reviews</code>, <code>writing</code>, <code>incidents</code>, <code>factory</code>), code-only <code>kaban-dispatcher</code> watching SSE with zero inlet tokens, short-lived AI harness sessions (<code>opencode</code>, <code>claude</code>, <code>antigravity</code>, <code>pi</code>, or custom command) with optional read-only <strong>Internal Q&amp;A / MCP</strong>, and the versioned Markdown <strong>Org Brain</strong> repo.</li>
         <li><strong>Bottom — High-leverage Principal outputs.</strong> Batched gates deliver ranked Top-3 daily plans and project Gantt updates, multi-lens RFC critiques, Socratic PR coaching prompts, multi-altitude writing (VP briefs, ADRs, migration guides), and systemic incident audits.</li>
       </ul>
     </section>
@@ -181,7 +181,7 @@
           <dt>What Amy, inlets &amp; dispatcher do</dt>
           <dd><code>amy-inlets</code> has already queued overnight Slack DMs, saved messages, flagged emails, and today's ICS calendar digest onto <code>amy</code>. <code>amy-morning</code> opens a fresh short-lived session, reads Kaban's cross-board <code>/overview</code>, today's free blocks, <code>goals.md</code>, and any <code>projects</code> milestones flagged as slipping by the Project Watchdog.</dd>
           <dt>Board, lane &amp; skill</dt>
-          <dd><code>amy</code> (<code>triage</code> via <code>amy-triage</code> overnight; interactive <code>amy-morning</code> reading <code>amy</code> + <code>projects</code> + <code>reviews</code>).</dd>
+          <dd><code>amy</code> (<code>Inbox &rarr; Triage</code> via <code>amy-triage</code> overnight &rarr; <code>Decide</code> <span class="gate">gate</span> &rarr; <code>Create</code> via <code>amy-create</code> &rarr; <code>Done</code>; interactive <code>amy-morning</code> reading <code>amy</code> + <code>projects</code> + <code>reviews</code>).</dd>
           <dt>Artifact at your gate</dt>
           <dd>A ranked <strong>Proposed Top 3</strong> mapped to your focus blocks, ready <code>Decide</code> cards with pre-drafted replies marked <code>DRAFT — DO NOT AUTO-SEND</code>, and red/yellow critical-path slips needing an early nudge. You refine in 3 minutes; Amy updates Kaban priorities and writes <code>Org Brain/daily/YYYY-MM-DD.md</code>.</dd>
         </dl>
@@ -273,7 +273,7 @@
           <tbody>
             <tr>
               <th scope="row"><code>Kaban</code> (Server, Web, CLI, MCP)</th>
-              <td data-label="Role">Single system of record across 6+ pluggable workflows (<code>amy</code>, <code>projects</code>, <code>reviews</code>, <code>writing</code>, <code>incidents</code>, <code>factory</code>), SQLite WAL, SSE, Overview, ETAs, Timeline/Gantt</td>
+              <td data-label="Role">Single system of record across pluggable workflows (<code>personal</code>, <code>amy</code>, <code>projects</code>, <code>reviews</code>, <code>writing</code>, <code>incidents</code>, <code>factory</code>, <code>document-review</code>), SQLite WAL, SSE, Overview, ETAs, Timeline/Gantt</td>
               <td data-label="Code vs. AI">Code only</td>
               <td data-label="Credential boundary">Scoped Kaban actor tokens only (local env / token files today; macOS Keychain integration planned)</td>
             </tr>
@@ -291,21 +291,21 @@
             </tr>
             <tr>
               <th scope="row"><code>Amy</code> skills &amp; <code>Org Brain</code></th>
-              <td data-label="Role">14 portable <code>SKILL.md</code> skills (including <code>kaban-hitl</code>) grounded in a private Git-backed Markdown knowledge base (<code>AGENTS.md</code>, <code>goals.md</code>, ADRs, topology, standards)</td>
+              <td data-label="Role">16 portable <code>SKILL.md</code> skills (including <code>amy-create</code>, <code>amy-capture</code>, and <code>kaban-hitl</code>) grounded in a private Git-backed Markdown knowledge base (<code>AGENTS.md</code>, <code>goals.md</code>, ADRs, topology, standards)</td>
               <td data-label="Code vs. AI">Markdown + AI skills</td>
               <td data-label="Credential boundary"><strong>Zero secrets</strong> in <code>Org Brain</code>; skills inherit scoped harness access</td>
             </tr>
             <tr>
               <th scope="row"><code>amy-inlets</code></th>
-              <td data-label="Role">Zero-dependency read-only pollers &amp; listeners (Slack, GitHub PR/Schema Radar, ICS Calendar, IMAP Email, recurrence) with 2-layer <code>external_ref</code> dedup</td>
+              <td data-label="Role">Zero-dependency read-only pollers &amp; listeners (batch Slack, real-time <code>slack-watch</code> + <code>slack-snapshot</code>, GitHub PR/Schema Radar, ICS Calendar, IMAP Email, recurrence) with 2-layer <code>external_ref</code> dedup</td>
               <td data-label="Code vs. AI">Code only</td>
               <td data-label="Credential boundary">Holds read-only inlet credentials (<code>token_env</code> / <code>token_cmd</code>)</td>
             </tr>
             <tr>
               <th scope="row"><code>Amy.app</code> (macOS)</th>
-              <td data-label="Role">Menu-bar + Studio client for Morning/Evening/Weekly rituals, <code>Fn Fn</code> dictation capture, quick Q&amp;A, and 1-click Kaban promotion</td>
+              <td data-label="Role">Menu-bar + Studio client for Morning/Evening/Weekly rituals, <code>Fn Fn</code> dictation capture, instant Slack/clipboard capture (<code>amy://capture</code>), Parked Inbox walkthrough (<code>amy://parked</code>), quick Q&amp;A, and 1-click Kaban promotion</td>
               <td data-label="Code vs. AI">Thin native client + local harness</td>
-              <td data-label="Credential boundary">Includes macOS Keychain helper for Kaban token; optional local Q&amp;A command off by default</td>
+              <td data-label="Credential boundary">Includes macOS Keychain helper for Kaban token; optional local Q&amp;A / doc-fetch commands off by default</td>
             </tr>
             <tr>
               <th scope="row">Internal Q&amp;A / MCP <em>(optional)</em></th>
@@ -351,22 +351,39 @@
 
     <section aria-labelledby="setup">
       <h2 id="setup">6. Full setup guide: boards, Org Brain, skills, dispatcher &amp; inlets</h2>
-      <p>Follow the five steps below after installing the stack via Homebrew (<code>brew tap databeets/tap</code>, <code>brew trust databeets/tap</code>, then <code>kaban</code>, <code>kaban-dispatcher</code>, <code>amy-inlets</code>, <code>kaban-mac</code>, and <code>amy-mac</code>; see <a href="../#install">Install &amp; quick start</a>) or from source. Homebrew's <code>kaban</code> service listens on <code>http://127.0.0.1:4180</code> while <code>Kaban.app</code> defaults to <code>4100</code>, so open <code>Kaban.app</code> <strong>Settings&hellip;</strong> (<code>&#8984;,</code>) and set <strong>Server address</strong> to <code>http://127.0.0.1:4180</code>.</p>
+      <p>Follow these six copy-pasteable steps to bootstrap a fresh host cleanly from <code>github.com/databeets</code> and Homebrew (see <a href="../#install">Install &amp; quick start</a> for the compact summary).</p>
 
-      <h3>Step 1. Create the six boards &amp; understand every lane flow</h3>
-      <p>Bootstrap the five Amy/context boards with one command from <code>databeets/amy</code>, then add the <code>factory</code> board (or create each explicitly via Kaban's built-in <code>--example</code> templates):</p>
+      <h3>Step 1. Install via Homebrew (<code>databeets/tap</code>) &amp; clone <code>databeets/amy</code></h3>
+      <p>Install Kaban, <code>kaban-dispatcher</code>, <code>amy-inlets</code>, <code>Kaban.app</code>, and <code>Amy.app</code> from Homebrew, start Kaban, and clone <code>databeets/amy</code> for <code>org-brain-template/</code>, <code>examples/bootstrap-boards.sh</code>, and <code>scripts/install-skills.sh</code>:</p>
+      <pre tabindex="0"><code># 1. Install CLI/daemons and macOS apps from databeets/tap
+brew tap databeets/tap
+brew trust databeets/tap
+brew install databeets/tap/kaban databeets/tap/kaban-dispatcher databeets/tap/amy-inlets
+brew install --cask databeets/tap/kaban-mac databeets/tap/amy-mac
+brew services start databeets/tap/kaban
+
+# 2. Clone databeets/amy for Org Brain template, board bootstrap, and skills
+git clone https://github.com/databeets/amy.git
+cd amy</code></pre>
+      <p class="small"><strong>Port &amp; Gatekeeper notes:</strong> Homebrew's <code>kaban</code> service listens on <code>http://127.0.0.1:4180</code> while <code>Kaban.app</code> defaults to <code>4100</code>, so open <code>Kaban.app</code> <strong>Settings&hellip;</strong> (<code>&#8984;,</code>) and set <strong>Server address</strong> to <code>http://127.0.0.1:4180</code> (<code>Amy.app</code> defaults to <code>4180</code>). Both <code>kaban-mac</code> (macOS 26+) and <code>amy-mac</code> (macOS 15+) are <strong>ad-hoc signed (not notarized)</strong>: on first launch, right-click &rarr; Open or run <code>xattr -dr com.apple.quarantine /Applications/Kaban.app /Applications/Amy.app</code>. From source, see <code>databeets/kaban</code>, <code>databeets/kaban-dispatcher</code>, and <code>databeets/amy-mac</code> (or pass <code>--HEAD</code>).</p>
+
+      <h3>Step 2. Bootstrap all 6 boards (+ optional <code>factory</code>) &amp; lane flows</h3>
+      <p>Run <code>./examples/bootstrap-boards.sh</code> inside your <code>amy</code> clone to idempotently create all six personal &amp; Principal boards (<code>personal</code>, <code>amy</code>, <code>reviews</code>, <code>writing</code>, <code>incidents</code>, <code>projects</code>), and optionally add <code>factory</code> for code delivery:</p>
       <pre tabindex="0"><code>export KABAN_URL=http://127.0.0.1:4180 KABAN_ACTOR=owner
 
-# Creates amy, reviews, writing, incidents, and projects in one pass:
+# Creates personal, amy, reviews, writing, incidents, and projects in one pass:
 ./examples/bootstrap-boards.sh
 
-# Or create all six boards explicitly:
+# Optional software-factory code delivery board:
+kaban board create factory "Factory" --example factory
+
+# Or create any board explicitly via Kaban's built-in --example templates:
+kaban board create personal "Personal Work" --example personal
 kaban board create amy "Amy Chief of Staff" --example amy
 kaban board create projects "Projects &amp; Milestones" --example projects
 kaban board create reviews "Design &amp; PR Reviews" --example reviews
 kaban board create writing "Technical Writing &amp; ADRs" --example writing
-kaban board create incidents "Incident Synthesis &amp; Audits" --example incidents
-kaban board create factory "Factory" --example factory</code></pre>
+kaban board create incidents "Incident Synthesis &amp; Audits" --example incidents</code></pre>
 
       <p>Each board defines its own lanes (<code>queue</code>, <code>agent</code> with pinned skill + runner profile, <code>gate</code>, <code>waiting</code>, <code>done</code>) and automatic <code>outcomes</code> moves made by <code>kaban-dispatcher</code>:</p>
 
@@ -381,9 +398,14 @@ kaban board create factory "Factory" --example factory</code></pre>
           </thead>
           <tbody>
             <tr>
+              <th scope="row"><code>personal</code></th>
+              <td data-label="Lane flow"><code>Inbox</code> &rarr; <code>Backlog</code> &rarr; <code>Up Next</code> &rarr; <code>In Progress</code> &rarr; <code>Waiting</code> &rarr; <code>Done</code> (rail) <em>(zero headless agent lanes; paired with <code>amy-capture</code>)</em></td>
+              <td data-label="Trigger">Ideal first board for personal to-dos and Slack capture. Parked threads land silently in <code>Inbox</code> (<code>duty:parked</code>); Instant Capture places items in <code>Backlog</code> (default, <code>urgency: 1</code>) or <code>Up Next</code> (explicit Urgent toggle, <code>urgency: 3</code>).</td>
+            </tr>
+            <tr>
               <th scope="row"><code>amy</code></th>
-              <td data-label="Lane flow"><code>Inbox</code> &rarr; <code>Triage</code> (<em>skill:</em> <code>amy-triage</code>, <em>runner:</em> <code>amy-worker</code>) &rarr; <code>Decide</code> <span class="gate">gate</span> &harr; <code>Waiting</code> &rarr; <code>Done</code> (rail) + <code>Needs input</code> <span class="gate">gate</span></td>
-              <td data-label="Trigger"><code>amy-inlets</code> posts directly to <code>Triage</code> (or <code>Inbox</code>); dispatcher moves <code>Triage</code> &rarr; <code>Decide</code> on <code>done</code>, or <code>Needs input</code> on question/error.</td>
+              <td data-label="Lane flow"><code>Inbox</code> &rarr; <code>Triage</code> (<em>skill:</em> <code>amy-triage</code>, <em>runner:</em> <code>amy-worker</code>) &rarr; <code>Decide</code> <span class="gate">gate</span> &rarr; <code>Create</code> (<em>skill:</em> <code>amy-create</code>, <em>runner:</em> <code>amy-worker</code>) &rarr; <code>Done</code> (rail) + <code>Waiting</code> + <code>Needs input</code> <span class="gate">gate</span></td>
+              <td data-label="Trigger"><code>amy-triage</code> stays read-only and propose-only (<code>Triage &rarr; Decide</code>). Only after your <code>Decide</code> gate moves a card to <code>Create</code> does <code>amy-create</code> create approved downstream tickets (honoring override comments) and close to <code>Done</code>.</td>
             </tr>
             <tr>
               <th scope="row"><code>projects</code></th>
@@ -393,7 +415,7 @@ kaban board create factory "Factory" --example factory</code></pre>
             <tr>
               <th scope="row"><code>reviews</code></th>
               <td data-label="Lane flow"><code>Backlog</code> (rail) &rarr; <code>Inbox</code> &rarr; <code>Brief</code> (<em>skill:</em> <code>review-brief</code>, <em>runner:</em> <code>context-analyst</code>) &rarr; <code>Critique</code> (<em>skill:</em> <code>review-critique</code>, <em>runner:</em> <code>context-analyst</code>) &rarr; <code>Review</code> <span class="gate">gate</span> &harr; <code>Waiting</code> &rarr; <code>Done</code> (rail) + <code>Needs input</code> <span class="gate">gate</span></td>
-              <td data-label="Trigger"><code>amy-inlets</code> routes RFC links &amp; GitHub PRs to <code>Brief</code> (or owner drags from <code>Inbox</code>); dispatcher chains <code>Brief &rarr; Critique &rarr; Review</code> automatically.</td>
+              <td data-label="Trigger"><code>amy-inlets</code> routes RFC links &amp; GitHub PRs to <code>Inbox</code> (or <code>Brief</code>); dispatcher chains <code>Brief &rarr; Critique &rarr; Review</code> automatically.</td>
             </tr>
             <tr>
               <th scope="row"><code>writing</code></th>
@@ -403,7 +425,7 @@ kaban board create factory "Factory" --example factory</code></pre>
             <tr>
               <th scope="row"><code>incidents</code></th>
               <td data-label="Lane flow"><code>Active</code> &rarr; <code>Synthesize</code> (<em>skill:</em> <code>incident-timeline</code>, <em>runner:</em> <code>context-analyst</code>) &rarr; <code>Observe</code> <span class="gate">gate</span> &rarr; <code>Audit</code> (<em>skill:</em> <code>incident-audit</code>, <em>runner:</em> <code>context-analyst</code>) &rarr; <code>Follow-up</code> <span class="gate">gate</span> &rarr; <code>Done</code> (rail) + <code>Needs input</code> <span class="gate">gate</span></td>
-              <td data-label="Trigger"><code>#inc-*</code> Slack updates land in <code>Synthesize</code> &rarr; <code>Observe</code>. Monthly recurrence rules (or owner) trigger <code>Audit</code> across postmortems &amp; runbooks &rarr; <code>Follow-up</code>.</td>
+              <td data-label="Trigger"><code>#inc-*</code> Slack updates land in <code>Active</code> / <code>Synthesize</code> &rarr; <code>Observe</code>. Monthly recurrence rules (or owner) trigger <code>Audit</code> across postmortems &amp; runbooks &rarr; <code>Follow-up</code>.</td>
             </tr>
             <tr>
               <th scope="row"><code>factory</code></th>
@@ -414,7 +436,7 @@ kaban board create factory "Factory" --example factory</code></pre>
         </table>
       </div>
 
-      <h3>Step 2. Initialize your private Org Brain</h3>
+      <h3>Step 3. Initialize your private Org Brain</h3>
       <p>Copy <code>org-brain-template/</code> from <code>databeets/amy</code> into a private repository (zero secrets &mdash; keep tokens in local env or <code>chmod 600</code> token/config files outside git; native macOS Keychain integration for <code>kaban</code> and <code>kaban-dispatcher</code> is planned, while <code>Amy.app</code> includes a Keychain helper and <code>amy-inlets</code> supports <code>token_cmd</code>) and fill in your architectural principles, quarterly goals, and team ownership:</p>
       <pre tabindex="0"><code>cp -R org-brain-template /path/to/org-brain
 cd /path/to/org-brain
@@ -436,20 +458,28 @@ git init -b main</code></pre>
 └── daily/
     └── README.md                    # Daily ritual logs (YYYY-MM-DD.md)</code></pre>
 
-      <h3>Step 3. Install all 14 portable skills (including <code>kaban-hitl</code>)</h3>
-      <p>Run <code>install-skills.sh</code> from <code>databeets/amy</code> to populate both <code>kaban-dispatcher</code>'s flat <code>&lt;skills_dir&gt;/&lt;name&gt;.md</code> layout and interactive <code>.agents/skills/&lt;name&gt;/SKILL.md</code> discovery inside your Org Brain (pass <code>--symlink</code> if tracking updates from your local clone):</p>
-      <pre tabindex="0"><code>./scripts/install-skills.sh --symlink \
-  --dispatcher-dir "$(brew --prefix)/etc/kaban-dispatcher/skills" \
-  --agents-dir /path/to/org-brain/.agents/skills</code></pre>
+      <h3>Step 4. Install the 16 portable skills (clean interactive vs. dispatcher split)</h3>
+      <p>Keep your interactive coding sessions uncluttered by installing <strong>all 16 skills</strong> into <code>kaban-dispatcher</code> (flat <code>&lt;skills_dir&gt;/&lt;name&gt;.md</code>) while installing <strong>only the 4 interactive skills</strong> (<code>amy-morning</code>, <code>amy-evening</code>, <code>amy-weekly</code>, and <code>kaban-hitl</code>) into global harness directories (<code>~/.claude/skills</code> and/or <code>~/.agents/skills</code>):</p>
+      <pre tabindex="0"><code># 1. All 16 skills (flat &lt;name&gt;.md) for kaban-dispatcher (pass --symlink to track git pulls):
+./scripts/install-skills.sh --symlink \
+  --dispatcher-dir "$(brew --prefix)/etc/kaban-dispatcher/skills"
+
+# 2. Only the 4 interactive skills for global harness discovery (~/.agents/skills &amp; ~/.claude/skills):
+mkdir -p ~/.agents/skills ~/.claude/skills
+for skill in amy-morning amy-evening amy-weekly kaban-hitl; do
+  ln -sfn "$PWD/skills/$skill" ~/.agents/skills/"$skill"
+  ln -sfn "$PWD/skills/$skill" ~/.claude/skills/"$skill"
+done</code></pre>
       <ul class="parts">
-        <li><strong>10 background board skills</strong> (invoked headless by <code>kaban-dispatcher</code>): <code>amy-triage</code>, <code>project-plan</code>, <code>project-check</code>, <code>review-brief</code>, <code>review-critique</code>, <code>writing-scaffold</code>, <code>writing-redteam</code>, <code>writing-translate</code>, <code>incident-timeline</code>, and <code>incident-audit</code>.</li>
-        <li><strong>3 interactive ritual skills</strong> (invoked in <code>Amy.app</code> or your CLI harness inside <code>org-brain</code>): <code>amy-morning</code>, <code>amy-evening</code>, and <code>amy-weekly</code>.</li>
-        <li><strong>1 async human-in-the-loop skill (<code>kaban-hitl</code>)</strong>: redirects blocking questions from any interactive terminal session onto Kaban (posting a structured <code>--question</code> comment, moving the card to <code>Needs input</code> on <code>amy</code> or the active board, and running <code>kaban card wait</code>) so your answer in <code>Kaban.app</code> or Web <code>/overview</code> unblocks the agent cleanly without stalling a terminal.</li>
+        <li><strong>11 background board skills</strong> (invoked headless by <code>kaban-dispatcher</code>): <code>amy-triage</code>, <code>amy-create</code> <em>(can also run interactively in Org Brain)</em>, <code>project-plan</code>, <code>project-check</code>, <code>review-brief</code>, <code>review-critique</code>, <code>writing-scaffold</code>, <code>writing-redteam</code>, <code>writing-translate</code>, <code>incident-timeline</code>, and <code>incident-audit</code>.</li>
+        <li><strong>1 Slack capture skill (<code>amy-capture</code>)</strong>: invoked by <code>Amy.app</code> Instant Capture (or interactive capture) to turn a Slack thread + your verbatim intent into a self-contained card on <code>personal</code>.</li>
+        <li><strong>3 global interactive ritual skills</strong> (invoked in <code>Amy.app</code> or your CLI harness): <code>amy-morning</code>, <code>amy-evening</code>, and <code>amy-weekly</code>.</li>
+        <li><strong>1 async human-in-the-loop skill (<code>kaban-hitl</code>)</strong>: redirects blocking questions from any interactive terminal session onto Kaban (posting a structured <code>--question</code> comment, moving the card to <code>Needs input</code>, and running <code>kaban card wait</code>) so your answer in <code>Kaban.app</code> or Web <code>/overview</code> unblocks the agent cleanly without stalling a terminal.</li>
       </ul>
 
-      <h3>Step 4. Wire <code>kaban-dispatcher.toml</code> across context &amp; factory boards</h3>
-      <p>Notice the deliberate split in <code>kaban-dispatcher.toml</code>: <code>amy-worker</code> and <code>context-analyst</code> set <code>worktree = false</code> and point <code>workdir</code> at your Org Brain so context synthesis never touches code repos, whereas <code>factory</code> profiles set <code>repos_dir</code> and isolate code edits inside per-card git worktrees. Starter files for both OpenCode and Claude Code live in <code>databeets/amy/examples/</code>; you can also mix adapters per profile (<code>opencode</code>, <code>claude</code>, <code>antigravity</code>, <code>pi</code>, or <code>command</code>):</p>
-      <p class="note"><strong>YOLO mode &mdash; buyer beware:</strong> The example profiles below set <code>skip_permissions = true</code> so headless runs do not hang on interactive prompts. Nothing keeps a harness inside its working directory or worktree without a real OS sandbox: skipping permission prompts grants broad local shell and file access across whatever your user account can reach. Leave it off (or scope <code>allowed_tools</code> / read-only <code>permission_mode = "plan"</code>) until Kaban actor identity is on and runners operate inside a real sandbox and scoped repo boundary.</p>
+      <h3>Step 5. Wire <code>kaban-dispatcher.toml</code> across context &amp; factory boards</h3>
+      <p>Notice the deliberate split in <code>kaban-dispatcher.toml</code>: <code>amy-worker</code> and <code>context-analyst</code> set <code>worktree = false</code> and point <code>workdir</code> at your Org Brain so context synthesis never touches code repos, whereas <code>factory</code> profiles set <code>repos_dir</code> and isolate code edits inside per-card git worktrees. <code>personal</code> has zero headless agent lanes, so it stays out of <code>boards</code> here. Starter files for both OpenCode and Claude Code live in <code>databeets/amy/examples/</code>; you can mix adapters per profile (<code>opencode</code>, <code>claude</code>, <code>antigravity</code>, <code>pi</code>, or <code>command</code>):</p>
+      <p class="note"><strong>YOLO mode &mdash; buyer beware:</strong> The example profiles below set <code>skip_permissions = true</code> so headless runs do not hang on interactive prompts. Nothing keeps a harness inside its working directory or worktree without a real OS sandbox: skipping permission prompts grants broad local shell and file access across whatever your user account can reach. Leave it off (or scope <code>allowed_tools</code> / read-only <code>permission_mode = "dontAsk"</code> as in <code>examples/kaban-dispatcher.claude.toml</code>) until Kaban actor identity is on and runners operate inside a real sandbox and scoped repo boundary.</p>
       <pre tabindex="0"><code>actor = "dispatcher"
 boards = ["amy", "projects", "reviews", "writing", "incidents", "factory"]
 state_dir = "state"
@@ -517,7 +547,7 @@ max_parallel = 1</code></pre>
 kaban-dispatcher --config "$(brew --prefix)/etc/kaban-dispatcher/kaban-dispatcher.toml" --check
 brew services start databeets/tap/kaban-dispatcher</code></pre>
 
-      <h3>Step 5. Enable <code>amy-inlets</code> &amp; <code>Amy.app</code></h3>
+      <h3>Step 6. Fast Slack &rarr; Amy &rarr; Kaban capture, <code>amy-inlets</code> &amp; <code>Amy.app</code></h3>
       <p><code>amy-inlets</code> is a zero-dependency Python 3.12+ daemon whose example config (<code>inlets/examples/inlets.toml</code>) routes external read-only signals and recurrence duties deterministically via <code>external_ref</code>:</p>
 
       <div class="table-wrap">
@@ -531,45 +561,74 @@ brew services start databeets/tap/kaban-dispatcher</code></pre>
           </thead>
           <tbody>
             <tr>
+              <th scope="row"><code>slack_realtime</code></th>
+              <td data-label="Signals">Your own emoji reactions (<code>zap</code>, <code>pushpin</code>) + VIP DMs/mentions via read-only user token</td>
+              <td data-label="Route"><code>zap</code> &rarr; <code>amy://capture</code>; <code>pushpin</code> &rarr; silent <code>duty:parked</code> card on <code>personal / inbox</code>; VIP DM &rarr; <code>amy://notify</code></td>
+            </tr>
+            <tr>
               <th scope="row"><code>slack</code></th>
               <td data-label="Signals">Saved items (<code>stars.list</code>), DMs, mentions, and configured channels (never calls <code>chat.postMessage</code>)</td>
-              <td data-label="Route">Saves/DMs/mentions &rarr; <code>amy / triage</code>; <code>^(architecture|rfcs)$</code> &rarr; <code>reviews / brief</code>; <code>^inc-</code> &rarr; <code>incidents / synthesize</code></td>
+              <td data-label="Route">Saves/DMs/mentions &rarr; <code>amy / inbox</code>; <code>^(architecture|rfcs)$</code> &rarr; <code>reviews / inbox</code>; <code>^inc-</code> &rarr; <code>incidents / active</code></td>
             </tr>
             <tr>
               <th scope="row"><code>github</code></th>
               <td data-label="Signals">Review requests + PRs touching OpenAPI, Protobuf, SQL migrations, GraphQL, or Avro schemas</td>
-              <td data-label="Route"><code>reviews / brief</code> tagged <code>type = "duty:pr-review"</code>, deduped on <code>gh-pr:&lt;owner&gt;/&lt;repo&gt;#&lt;n&gt;:&lt;head_sha&gt;</code></td>
+              <td data-label="Route"><code>reviews / inbox</code> tagged <code>type = "duty:pr-review"</code>, deduped on <code>gh-pr:&lt;owner&gt;/&lt;repo&gt;#&lt;n&gt;</code></td>
             </tr>
             <tr>
               <th scope="row"><code>recurrence</code></th>
               <td data-label="Signals">Declarative <code>daily</code>, <code>weekly</code>, <code>monthly</code>, and <code>interval_minutes</code> rules in TOML/YAML</td>
-              <td data-label="Route">Morning/evening/weekly/watchdog &rarr; <code>amy / triage</code>; monthly postmortem mining (<code>duty:postmortem-mine</code>) &rarr; <code>incidents / audit</code></td>
+              <td data-label="Route">Morning/evening/weekly/watchdog &rarr; <code>amy / inbox</code>; monthly postmortem mining (<code>duty:postmortem-mine</code>) &rarr; <code>incidents / active</code></td>
             </tr>
             <tr>
               <th scope="row"><code>calendar</code></th>
               <td data-label="Signals">ICS feeds or local <code>.ics</code> files (filtered for solo/focus/OOO blocks)</td>
-              <td data-label="Route"><code>amy / triage</code> with <code>due_date</code> populated for today's meetings</td>
+              <td data-label="Route"><code>amy / inbox</code> with <code>due_date</code> populated for today's meetings</td>
             </tr>
             <tr>
               <th scope="row"><code>email</code></th>
               <td data-label="Signals">IMAP mailboxes opened with <code>readonly=True</code> and <code>BODY.PEEK[]</code> (never marks messages read)</td>
-              <td data-label="Route">Flagged threads &rarr; <code>amy / triage</code> deduped by normalized Message-ID</td>
+              <td data-label="Route">Flagged threads &rarr; <code>amy / inbox</code> deduped by normalized Message-ID</td>
             </tr>
           </tbody>
         </table>
       </div>
 
-      <p>Install <code>amy-inlets</code> and <code>Amy.app</code> via Homebrew (<code>brew install databeets/tap/amy-inlets</code> and <code>brew install --cask databeets/tap/amy-mac</code>) or from source. Validate your <code>inlets.toml</code> (secrets come strictly from <code>token_env</code> or CLI <code>token_cmd</code>, such as macOS <code>security</code>), preview with <code>--dry-run</code>, and run as a background service using Homebrew or the shipped templates in <code>inlets/examples/launchd/</code> or <code>inlets/examples/systemd/</code>:</p>
-      <pre tabindex="0"><code>cp inlets/examples/inlets.toml /path/to/amy-inlets/inlets.toml
-chmod 600 /path/to/amy-inlets/inlets.toml
-PYTHONPATH=inlets/src python3 -m amy_inlets validate --config /path/to/amy-inlets/inlets.toml
-PYTHONPATH=inlets/src python3 -m amy_inlets run --config /path/to/amy-inlets/inlets.toml --once --dry-run
-PYTHONPATH=inlets/src python3 -m amy_inlets run --config /path/to/amy-inlets/inlets.toml
-# Or install via Homebrew (`databeets/tap/amy-inlets`) or editable CLI (`uv tool install --editable ./inlets`)</code></pre>
+      <p>For instant Slack capture and zero-clutter parking on <code>personal</code>, create <code>~/.config/amy-inlets/inlets.toml</code> (secrets come strictly from <code>token_env</code> or <code>token_cmd</code>, never plaintext):</p>
+      <pre tabindex="0"><code>mkdir -p ~/.config/amy-inlets
+cat &gt; ~/.config/amy-inlets/inlets.toml &lt;&lt;'EOF'
+state_dir = "./state"
 
-      <p>For <code>Amy.app</code> (macOS 15+, Swift 6; installed via <code>brew install --cask databeets/tap/amy-mac</code> or built from source in <code>databeets/amy-mac</code>; currently ad-hoc signed, not notarized, so macOS Gatekeeper will prompt on first launch &mdash; right-click &rarr; Open or clear quarantine), open <strong>Settings…</strong> (<code>⌘,</code>) to verify your Kaban URL (<code>http://127.0.0.1:4180</code>), Org Brain path, skills directory, and default harness (optional internal Q&amp;A commands remain blank by default):</p>
-      <pre tabindex="0"><code>./scripts/build.sh &amp;&amp; ./scripts/install.sh
-open ~/Applications/Amy.app</code></pre>
+[kaban]
+url = "http://127.0.0.1:4180"
+actor = "agent:inlet"
+
+[slack_realtime]
+enabled = true
+token_env = "SLACK_USER_TOKEN"       # read-only Slack user token (or use token_cmd)
+self_user_id = "U01234567"           # optional; auto-resolved via auth.test if omitted
+capture_emoji = "zap"                # ⚡ opens amy://capture in Amy.app
+park_emoji = "pushpin"               # 📌 silently parks thread in personal/inbox
+vip_user_ids = ["U01234567"]         # or vip_users_file = "vip-users.txt"
+target_board = "personal"
+park_lane = "inbox"
+# doc_fetch_cmd = ["doc-to-md"]      # optional local Markdown fetcher for linked docs
+EOF</code></pre>
+
+      <p>Validate the config, dry-run <code>slack-watch</code>, test a deterministic thread/document snapshot with <code>slack-snapshot</code>, and run the real-time listener (or batch <code>amy-inlets run</code> via Homebrew / <code>inlets/examples/launchd/</code>):</p>
+      <pre tabindex="0"><code>chmod 600 ~/.config/amy-inlets/inlets.toml
+amy-inlets validate --config ~/.config/amy-inlets/inlets.toml
+amy-inlets slack-watch --config ~/.config/amy-inlets/inlets.toml --once --dry-run
+amy-inlets slack-snapshot --link "&lt;slack-permalink&gt;" --config ~/.config/amy-inlets/inlets.toml
+amy-inlets slack-watch --config ~/.config/amy-inlets/inlets.toml</code></pre>
+
+      <p><code>Amy.app</code> (macOS 15+, Swift 6; open <strong>Settings&hellip;</strong> (<code>&#8984;,</code>) to confirm Kaban URL <code>http://127.0.0.1:4180</code>, <code>personal</code> board, Org Brain path, and harness) pairs with <code>slack-watch</code> via the custom <code>amy://</code> URL scheme and menu bar:</p>
+      <ul class="parts">
+        <li><strong><code>amy://capture?link=&lt;slack-permalink&gt;</code> &amp; clipboard quick-capture:</strong> Opens the floating capture window pre-filled with the Slack link and auto-fetches the live thread + linked doc snapshot. Copying any Slack link and clicking <strong>Capture Slack Link from Clipboard</strong> in the menu bar works in <strong>any channel or DM with zero Slack bot invites</strong>.</li>
+        <li><strong>Explicit Backlog vs. Urgent (<code>Up Next</code>) toggle:</strong> Cards default to <strong>Backlog</strong> (<code>urgency: 1</code> &rarr; <code>personal/backlog</code>); only toggling <strong>Urgent &rarr; Up Next</strong> (or typing an urgent instruction in your own intent comment) routes to <code>personal/up-next</code> (<code>urgency: 3</code>) &mdash; AI never guesses priority from sender seniority.</li>
+        <li><strong><code>amy://parked</code> (Parked Inbox walkthrough):</strong> Steps through every silent <code>pushpin</code> item in <code>personal/inbox</code> so you can add intent and <strong>Keep &amp; Create Card</strong> (<code>backlog</code>), <strong>Keep &amp; Move to Up Next</strong>, <strong>Skip for now</strong>, or <strong>Dismiss</strong>.</li>
+        <li><strong><code>amy://notify</code>:</strong> Fires desktop notifications for VIP DMs and mentions with click-to-open Slack permalink support.</li>
+      </ul>
 
       <div class="callout">
         <p class="callout-title">Ready to install?</p>
