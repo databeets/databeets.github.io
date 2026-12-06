@@ -32,7 +32,7 @@
       <h1 id="title">AI factory</h1>
       <p class="lede">A system for getting software and engineering leadership work done with AI agents, where a person still makes every decision that matters.</p>
       <p>Signals such as a chat message, a pull request or an incident become cards on a kanban board. Moving a card to the next lane starts AI agents that plan, build and verify the work. The person running the factory decides at explicit gates: nothing is built before its plan is approved, and nothing is accepted before its evidence has been checked.</p>
-      <p class="note"><strong>Status, 3 December 2026:</strong> Kaban (server, CLI, MCP, Web UI with Timeline/Gantt view and pluggable workflows), <code>kaban-dispatcher</code>, <code>Kaban.app</code>, <code>Amy</code> (Org Brain starter, 16 skills, <code>amy-inlets</code>), and <code>Amy.app</code> are built and tested locally. Install Kaban, dispatcher, and Amy components via Homebrew (<a href="#install">below</a>) or from source; issue-tracker sync remains planned.</p>
+      <p class="note"><strong>Status, 5 December 2026:</strong> Kaban (server, CLI, MCP, Web UI with Timeline/Gantt view and pluggable workflows), <code>kaban-dispatcher</code>, <code>Kaban.app</code>, <code>Amy</code> (Org Brain starter, 24 skills, <code>amy-inlets</code>, <code>amy-docs</code>), and <code>Amy.app</code> are built and tested locally. Install Kaban, dispatcher, and Amy components via Homebrew (<a href="#install">below</a>) or from source; issue-tracker sync remains planned.</p>
 
       <aside class="callout" aria-labelledby="primer-callout-title">
         <p class="callout-title" id="primer-callout-title">Principal Engineer Primer</p>
@@ -46,10 +46,10 @@
       <figure class="diagram">
         <a href="assets/parts.png" class="diagram-link">
           <img src="assets/parts.png" width="3375" height="1775"
-               alt="Parts v5 diagram of the AI factory architecture: You at top interacting via Kaban Web/Kaban.app and Amy.app; external signals (Slack, GitHub, Calendar, Email) entering code-only amy-inlets with isolated read-only inlet tokens; passive Kaban system of record in the center with 6 pluggable boards (amy, projects, reviews, writing, incidents, factory) over SQLite WAL/API/SSE/MCP; and the runner environment on the right with code-only kaban-dispatcher, pluggable AI harnesses (Claude, Antigravity agy, OpenCode, Pi, + command), 14 portable skills, Org Brain Markdown repo, local token secrets, Git repos, and model providers."
+               alt="Parts v5 diagram of the AI factory architecture: You at top interacting via Kaban Web/Kaban.app and Amy.app; external signals (Slack, GitHub, Calendar, Email) entering code-only amy-inlets with isolated read-only inlet tokens; passive Kaban system of record in the center with 8 workflow templates (6 personal &amp; Work/Context boards — personal, amy, projects, reviews, writing, incidents — plus factory and document-review) over SQLite WAL/API/SSE/MCP; and the runner environment on the right with code-only kaban-dispatcher, pluggable AI harnesses (Claude, Antigravity agy, OpenCode, Pi, + command), 24 portable skills, Org Brain Markdown repo, local token secrets, Git repos, and model providers."
                aria-describedby="parts-list">
         </a>
-        <figcaption>Parts v5 architecture in Excalidraw &mdash; code-only plumbing (green), AI harnesses &amp; 14 portable skills (violet), external systems (blue). <a href="assets/parts.png">Open full size</a> or get its <a href="assets/parts.excalidraw" download>Excalidraw source</a> (see the <a href="primer/#architecture">Primer</a> for multimodal Laptop, iPhone &amp; Always-On Host flows).</figcaption>
+        <figcaption>Parts v5 architecture in Excalidraw &mdash; code-only plumbing (green), AI harnesses &amp; 24 portable skills (violet), external systems (blue). <a href="assets/parts.png">Open full size</a> or get its <a href="assets/parts.excalidraw" download>Excalidraw source</a> (see the <a href="primer/#architecture">Primer</a> for multimodal Laptop, iPhone &amp; Always-On Host flows).</figcaption>
       </figure>
 
       <ul class="parts" id="parts-list">
@@ -57,11 +57,11 @@
         <li><strong>Kaban (system of record)</strong> is a passive server backed by SQLite WAL with HTTP API, CLI, MCP, live SSE stream, card ETAs, cross-board Overview, <code>start_date</code>/<code>due_date</code>/<code>parent_id</code> scheduling, a <strong>Timeline / Gantt view</strong>, and <strong>8 pluggable workflows</strong> (<code>personal</code>, <code>amy</code>, <code>projects</code>, <code>reviews</code>, <code>writing</code>, <code>incidents</code>, <code>factory</code>, <code>document-review</code>).</li>
         <li><strong>kaban-dispatcher</strong> is a code-only SSE watcher (no AI) that claims agent lanes up to <code>max_runs</code>, monitors 30-second heartbeats/ETAs and stuck runs, holds zero inlet credentials, and launches <strong>5 pluggable adapters</strong>: <code>claude</code>, <code>antigravity</code> (<code>agy</code>), <code>opencode</code>, <code>pi</code>, and <code>command</code>.</li>
         <li><strong>Kaban.app (macOS)</strong> is the native macOS board client with an Overview Dock badge, gate question notifications and card deep-links.</li>
-        <li><strong>Amy &amp; <code>amy-inlets</code></strong> provide the Org Brain Markdown repo (<code>AGENTS.md</code>, <code>goals.md</code>, ADRs, standards, topology, <code>daily/</code>), <strong>16 portable skills</strong> (including <code>amy-create</code>, <code>amy-capture</code>, <code>kaban-hitl</code>), and read-only inlets (Slack, <code>slack-watch</code>, GitHub PR/Schema Radar, calendar, email, recurrence) with <code>external_ref</code> dedup.</li>
+        <li><strong>Amy, <code>amy-inlets</code> &amp; <code>amy-docs</code></strong> provide the Org Brain Markdown repo (<code>AGENTS.md</code>, <code>goals.md</code>, ADRs, standards, topology, <code>daily/</code>), <strong>24 portable skills</strong> (including <code>amy-process</code>, <code>amy-slack-intake</code>, <code>amy-ritual</code>, <code>amy-capture</code>, <code>kaban-hitl</code>, <code>doc-*</code>), document packages, and read-only inlets (Slack, <code>slack_amy_channel</code>, <code>slack-watch</code>, GitHub, calendar, email, recurrence) with <code>external_ref</code> dedup.</li>
         <li><strong>Amy.app (macOS)</strong> is the native menu-bar/Studio client for rituals, <code>Fn Fn</code> dictation, Slack capture (<code>amy://capture</code>), Parked Inbox review, and 1-click promotion.</li>
-        <li><strong>16 Portable Skills &amp; Org Brain</strong> supply lane prompts, capture/ritual workflows, and architectural context &mdash; non-worktree <code>Org Brain</code> for Principal boards vs. isolated git worktrees for <code>factory</code> code delivery.</li>
+        <li><strong>24 Portable Skills &amp; Org Brain</strong> supply lane prompts, capture/ritual workflows, and architectural context &mdash; non-worktree <code>Org Brain</code> for Principal boards vs. isolated git worktrees for <code>factory</code> code delivery.</li>
         <li><strong>Pluggable AI harnesses</strong> run short-lived lane sessions using Claude, Antigravity (<code>agy</code>), OpenCode, Pi (<code>pi</code>), or a custom command, reporting outcomes only via CLI / MCP.</li>
-        <li><strong>Secrets &amp; tokens</strong> store Kaban and model actor tokens in local env or <code>chmod 600</code> token files outside git today (native macOS Keychain integration for <code>kaban</code> and <code>kaban-dispatcher</code> is planned; <code>Amy.app</code> includes a Keychain helper), strictly separate from read-only inlet tokens.</li>
+        <li><strong>Secrets &amp; tokens</strong> use unified <code>token_ref</code> (<code>keychain:databeets.kaban/...</code>, <code>file:</code> with <code>0600</code>, or <code>env:</code>), <code>kaban auth login</code>, and <code>kaban-server token add --save-keychain</code> (alongside <code>databeets.inlets</code> Keychain MCP OAuth and <code>Amy.app</code>'s Keychain helper), strictly separate from read-only inlet tokens; actor identity is optional and off by default on a single-user loopback install.</li>
         <li><strong>Git repos &amp; model providers</strong> hold source code, living specs, per-card worktree branches, and hosted or local models.</li>
         <li><strong>Optional extra runners &amp; integrations</strong> support always-on hosts, local models, optional read-only Q&amp;A MCPs, and planned external issue-tracker sync.</li>
       </ul>
@@ -81,12 +81,12 @@
         <li><strong>Archive.</strong> The change is archived and the living specs are updated to match.</li>
         <li><strong>Needs input.</strong> Any agent with a question parks its card here until you answer.</li>
       </ol>
-      <p>Moving a card signals the code-only dispatcher, which claims the run, starts the lane's configured AI harness, monitors live ETAs and advances the card until it reaches a human gate. See the <a href="primer/#scenarios">Principal Engineer Primer</a> for all six workflows in action.</p>
+      <p>Moving a card signals the code-only dispatcher, which claims the run, starts the lane's configured AI harness, monitors live ETAs and advances the card until it reaches a human gate. See the <a href="primer/#scenarios">Principal Engineer Primer</a> for these workflows in action.</p>
     </section>
 
     <section aria-labelledby="status">
       <h2 id="status">What exists today</h2>
-      <p>As of 3 December 2026.</p>
+      <p>As of 5 December 2026.</p>
       <div class="table-wrap">
         <table>
           <thead>
@@ -96,7 +96,7 @@
             <tr><th scope="row">Kaban (server, CLI, MCP, Web UI)</th><td><span class="status built">Built</span></td><td>SQLite WAL (schema v3), HTTP API, live SSE stream, 8 workflow templates, runs, card ETAs, Overview, <code>start_date</code>/<code>due_date</code>/<code>parent_id</code>, and Timeline/Gantt view.</td></tr>
             <tr><th scope="row">Kaban.app (macOS)</th><td><span class="status built">Built</span></td><td>Native macOS board client with Overview Dock badge, gate notifications and card deep-links.</td></tr>
             <tr><th scope="row">Dispatcher (kaban-dispatcher)</th><td><span class="status built">Built</span></td><td>Code-only SSE daemon with 5 adapters (<code>claude</code>, <code>opencode</code>, <code>antigravity</code>, <code>pi</code>, <code>command</code>), git worktrees, and live ETA/stall monitoring.</td></tr>
-            <tr><th scope="row">Amy &amp; amy-inlets</th><td><span class="status built">Built</span></td><td>Org Brain starter, 16 portable skills (including <code>amy-create</code>, <code>amy-capture</code>, <code>kaban-hitl</code>), and read-only inlets (<code>slack-watch</code>/<code>slack-snapshot</code>, GitHub, calendar, email, recurrence).</td></tr>
+            <tr><th scope="row">Amy &amp; amy-inlets</th><td><span class="status built">Built</span></td><td>Org Brain starter, 24 portable skills (including <code>amy-process</code>, <code>amy-capture</code>, <code>kaban-hitl</code>, <code>doc-*</code>), <code>amy-docs</code>, and read-only inlets (<code>slack_amy_channel</code>, <code>slack-watch</code>/<code>slack-snapshot</code>, GitHub, calendar, email, recurrence).</td></tr>
             <tr><th scope="row">Amy.app (macOS)</th><td><span class="status built">Built</span></td><td>Native macOS menu-bar/Studio client for rituals, dictation, Slack capture (<code>amy://capture</code>), Parked Inbox walkthrough, and 1-click promotion.</td></tr>
             <tr><th scope="row">Issue tracker sync</th><td><span class="status planned">Planned</span></td><td>Optional bidirectional sync with external issue trackers.</td></tr>
           </tbody>
@@ -110,77 +110,76 @@
       <h3>1. Install Kaban, Dispatcher &amp; Amy</h3>
       <pre tabindex="0"><code>brew tap databeets/tap
 brew trust databeets/tap
-brew install databeets/tap/kaban databeets/tap/kaban-dispatcher
-brew install databeets/tap/amy-inlets
-brew install --cask databeets/tap/kaban-mac
-brew install --cask databeets/tap/amy-mac
+brew install databeets/tap/kaban databeets/tap/kaban-dispatcher databeets/tap/amy-inlets
+brew install --cask databeets/tap/kaban-mac databeets/tap/amy-mac
+mkdir -p ~/.config/databeets ~/.local/share/databeets/{kaban,dispatcher,inlets} ~/.local/state/databeets/logs
 brew services start databeets/tap/kaban</code></pre>
-      <p class="small"><code>brew trust databeets/tap</code> is required by Homebrew 7. Homebrew's <code>kaban</code> service listens on <code>http://127.0.0.1:4180</code>; <code>Kaban.app</code> defaults to <code>4100</code>, so open its <strong>Settings&hellip;</strong> (<code>&#8984;,</code>) and set <strong>Server address</strong> to <code>http://127.0.0.1:4180</code> (<code>Amy.app</code> defaults to <code>4180</code>). Both <code>kaban-mac</code> (macOS 26+) and <code>amy-mac</code> (macOS 15+) are <strong>ad-hoc signed (not notarized)</strong>: on first launch, right-click &rarr; Open or run <code>xattr -dr com.apple.quarantine /Applications/Kaban.app /Applications/Amy.app</code> (or use <code>http://127.0.0.1:4180/</code>). From source: run <code>kaban-server</code> and <code>uv tool install --editable ./cli</code> in <code>databeets/kaban</code>, and <code>uv sync &amp;&amp; uv run kaban-dispatcher</code> in <code>databeets/kaban-dispatcher</code> (or pass <code>--HEAD</code>).</p>
+      <p class="small"><code>brew trust databeets/tap</code> is required by Homebrew 7. All tools &mdash; Homebrew's <code>kaban</code> service, CLI, <code>Kaban.app</code>, <code>Amy.app</code>, <code>kaban-dispatcher</code>, and <code>amy-inlets</code> &mdash; default to <code>http://127.0.0.1:4180</code>. Both <code>kaban-mac</code> (macOS 26+) and <code>amy-mac</code> (macOS 15+) are <strong>ad-hoc signed (not notarized)</strong>: on first launch, right-click &rarr; Open or run <code>xattr -dr com.apple.quarantine /Applications/Kaban.app /Applications/Amy.app</code> (or open <code>http://127.0.0.1:4180/</code>). From source: run <code>kaban-server</code> and <code>uv tool install --editable ./cli</code> in <code>databeets/kaban</code>, and <code>uv sync &amp;&amp; uv run kaban-dispatcher</code> in <code>databeets/kaban-dispatcher</code> (or pass <code>--HEAD</code>).</p>
 
       <h3>2. Create your boards</h3>
-      <p>Run <code>./examples/bootstrap-boards.sh</code> in <code>databeets/amy</code> (creates the first six below) plus <code>factory</code>:</p>
-      <pre tabindex="0"><code>export KABAN_URL=http://127.0.0.1:4180 KABAN_ACTOR=owner
-kaban board create personal "Personal Work" --example personal
-kaban board create amy "Amy Chief of Staff" --example amy
-kaban board create projects "Projects &amp; Milestones" --example projects
-kaban board create reviews "Design &amp; PR Reviews" --example reviews
-kaban board create writing "Technical Writing &amp; ADRs" --example writing
-kaban board create incidents "Incident Synthesis &amp; Audits" --example incidents
-kaban board create factory "Factory" --example factory</code></pre>
+      <p>Run <code>bootstrap-boards.sh</code> (creates the first six below, defaulting to <code>owner</code> and <code>127.0.0.1:4180</code>) plus <code>factory</code>:</p>
+      <pre tabindex="0"><code>sh "$(brew --prefix)/share/amy/examples/bootstrap-boards.sh"
+kaban board create factory "code" --example factory --actor owner
 
-      <h3>3. Wire your harness &amp; skills</h3>
-      <p>Clone <code>databeets/amy</code>, copy <code>org-brain-template/</code>, install 16 skills for <code>kaban-dispatcher</code>, and link the 4 interactive skills globally (see <a href="primer/#setup">Primer</a>):</p>
-      <pre tabindex="0"><code>cp -R org-brain-template /path/to/org-brain
-./scripts/install-skills.sh --dispatcher-dir "$(brew --prefix)/etc/kaban-dispatcher/skills"</code></pre>
-      <p>Save <code>$(brew --prefix)/etc/kaban-dispatcher/kaban-dispatcher.toml</code> (pick <code>opencode</code>, <code>claude</code>, <code>antigravity</code>, <code>pi</code>, or <code>command</code>; full starter configs live in <code>databeets/amy/examples/</code>):</p>
-      <p class="note"><strong>YOLO mode &mdash; buyer beware:</strong> The snippet below sets <code>skip_permissions = true</code> so headless runs do not hang on prompts. Nothing enforces a working-directory boundary without a real OS sandbox: skipping permission prompts grants broad local shell and file access. Keep it off (or scope read-only tools) until Kaban actor identity is on and runners sit inside a real sandbox / scoped repo boundary.</p>
-      <pre tabindex="0"><code>actor = "dispatcher"
-boards = ["factory", "amy", "projects", "reviews", "writing", "incidents"]
-skills_dir = "skills"
+# Or create individually (omit --actor owner once [client].actor = "owner" is in config.toml):
+kaban board create personal "tasks" --example personal --actor owner
+kaban board create amy "👩‍💻 amy" --example amy --actor owner
+kaban board create reviews "read" --example reviews --actor owner
+kaban board create writing "write" --example writing --actor owner
+kaban board create incidents "inc" --example incidents --actor owner
+kaban board create projects "proj" --example projects --actor owner</code></pre>
 
-[server]
-url = "http://127.0.0.1:4180"
-
-[profiles.planner]
-adapter = "opencode"
-reporter = "agent:planner"
-model = "provider/model"
-agent = "plan"
-skip_permissions = true   # YOLO — broad local shell/file access
+      <h3>3. Wire your harness, Org Brain &amp; skills</h3>
+      <p>Copy <code>org-brain-template</code> and install all 24 portable skills to <code>~/.config/databeets/skills/</code> (see <a href="primer/#setup">Primer</a>):</p>
+      <pre tabindex="0"><code>cp -R "$(brew --prefix)/share/amy/org-brain-template" /path/to/org-brain
+sh "$(brew --prefix)/share/amy/scripts/install-skills.sh" --link-agents</code></pre>
+      <p>Save one shared <code>~/.config/databeets/config.toml</code> for <code>kaban</code>, <code>kaban-dispatcher</code>, <code>Amy.app</code>, and <code>amy-inlets</code> (pick <code>claude</code>, <code>opencode</code>, <code>agy</code>, <code>pi</code>, or <code>command</code>):</p>
+      <p class="note"><strong>YOLO mode &mdash; buyer beware:</strong> Setting <code>yolo = true</code> avoids interactive prompts in headless runs, yet without a real OS sandbox it grants broad local shell and file access. Keep it off unless runners sit inside a sandbox / scoped repo boundary; <code>kaban-dispatcher</code> also auto-synthesizes a strict <code>outside-text</code> preset (<code>yolo = false</code>, <code>worktree = false</code>) for Slack/email cards.</p>
+      <pre tabindex="0"><code>url = "http://127.0.0.1:4180"
+org_brain = "/path/to/org-brain"
 repos_dir = "/path/to/your/repos"
+skills = ["~/.config/databeets/skills"]
+boards = ["factory", "amy", "projects", "reviews", "writing", "incidents"]
+
+[client]
+actor = "owner"
+
+[agents]
+harness = "claude"
+model = "claude-sonnet-4-6"
+yolo = true                        # broad local shell/file access; buyer beware
+
+[runners.amy-worker]
+worktree = false
 max_parallel = 2
 
-[profiles.sandboxed-builder]
-adapter = "opencode"
-reporter = "agent:builder"
-model = "provider/model"
-agent = "build"
-skip_permissions = true   # YOLO — broad local shell/file access
-repos_dir = "/path/to/your/repos"
-worktree = true
+[runners.context-analyst]
+worktree = false
+max_parallel = 2
+
+[runners.planner]
+worktree = false
+max_parallel = 2
+
+[runners.sandboxed-builder]        # inherits repos_dir; worktree = true by default
 cleanup_worktree = "on-done"
 max_parallel = 2
 
-[profiles.amy-worker]
-adapter = "opencode"
-reporter = "agent:amy-worker"
-workdir = "/path/to/org-brain"
-model = "provider/model"
-agent = "plan"
-skip_permissions = true   # YOLO — broad local shell/file access
+[runners.lander]
 worktree = false
-max_parallel = 2</code></pre>
-      <p>Lock down file permissions, validate the configuration, and start the daemon:</p>
-      <pre tabindex="0"><code>chmod 600 "$(brew --prefix)/etc/kaban-dispatcher/kaban-dispatcher.toml"
-kaban-dispatcher --config "$(brew --prefix)/etc/kaban-dispatcher/kaban-dispatcher.toml" --check
+max_parallel = 1</code></pre>
+      <p>Tighten file permissions when using tokens, validate the configuration, and start the daemon:</p>
+      <pre tabindex="0"><code>chmod 600 ~/.config/databeets/config.toml
+kaban-dispatcher --check
 brew services start databeets/tap/kaban-dispatcher</code></pre>
 
       <h3>4. Optional: enable <code>amy-inlets</code> &amp; <code>Amy.app</code></h3>
-      <p>Configure read-only ingestion and recurrence with <code>amy-inlets</code> (Python 3.12+ stdlib only):</p>
-      <pre tabindex="0"><code>cp "$(brew --prefix)/share/amy/inlets-examples/inlets.toml" "$(brew --prefix)/etc/amy-inlets/inlets.toml"
-chmod 600 "$(brew --prefix)/etc/amy-inlets/inlets.toml"
-amy-inlets validate --config "$(brew --prefix)/etc/amy-inlets/inlets.toml"
-amy-inlets run --config "$(brew --prefix)/etc/amy-inlets/inlets.toml" --once --dry-run</code></pre>
+      <p>Configure read-only ingestion and recurrence in <code>~/.config/databeets/inlets.toml</code> (state under <code>~/.local/share/databeets/inlets/</code>, logs under <code>~/.local/state/databeets/logs/</code>):</p>
+      <pre tabindex="0"><code>cp "$(brew --prefix)/share/amy/inlets-examples/inlets.toml" ~/.config/databeets/inlets.toml
+chmod 600 ~/.config/databeets/inlets.toml
+amy-inlets validate
+amy-inlets run --once --dry-run
+brew services start databeets/tap/amy-inlets</code></pre>
       <p>Open <code>/Applications/Amy.app</code> (clear quarantine if needed; from source in <code>databeets/amy-mac</code>: <code>./scripts/build.sh &amp;&amp; ./scripts/install.sh</code>).</p>
 
       <aside class="callout" aria-labelledby="next-primer">

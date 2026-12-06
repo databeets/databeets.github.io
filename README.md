@@ -2,9 +2,9 @@
 
 Source of the one-page website for the AI factory, to be served at `https://databeets.xyz/` by GitHub Pages from the `databeets` organisation.
 
-The AI factory is a system in which signals (chat messages, pull requests, incidents) become cards on a kanban board, moving a card starts AI agents that plan, build and verify software, and a person decides at explicit gates. Kaban (server, CLI, MCP, Web UI with Timeline/Gantt view), `kaban-dispatcher`, `Kaban.app`, `Amy` (Org Brain starter, 14 skills, `amy-inlets`), and `Amy.app` are built and tested locally; issue-tracker sync remains planned. The page explains this in a minute, with the parts diagram, and says plainly what is built, in design or planned.
+The AI factory is a system in which signals (chat messages, pull requests, incidents) become cards on a kanban board, moving a card starts AI agents that plan, build and verify software, and a person decides at explicit gates. Kaban (server, CLI, MCP, Web UI with Timeline/Gantt view), `kaban-dispatcher`, `Kaban.app`, `Amy` (Org Brain starter, 24 skills, `amy-inlets`, `amy-docs`), and `Amy.app` are built and tested locally; issue-tracker sync remains planned. The page explains this in a minute, with the parts diagram, and says plainly what is built, in design or planned.
 
-Status: published at `https://databeets.xyz/` (refreshed on 2026-12-01 for the Kaban, dispatcher, Amy, and macOS apps release). Its specs are in `openspec/specs/one-page-site/`; the OpenSpec change it was built from is archived in `openspec/changes/archive/2026-11-28-add-one-page-site/`.
+Status: published at `https://databeets.xyz/` (refreshed on 2026-12-05 for the Kaban, dispatcher, Amy, unified XDG config, and macOS apps release). Its specs are in `openspec/specs/one-page-site/`; the OpenSpec change it was built from is archived in `openspec/changes/archive/2026-11-28-add-one-page-site/`.
 
 ## What is here
 
