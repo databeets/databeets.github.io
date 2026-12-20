@@ -4,7 +4,7 @@ Source of the one-page website for the AI factory, to be served at `https://data
 
 The AI factory is a system in which signals (chat messages, pull requests, incidents) become cards on a kanban board, moving a card starts AI agents that plan, build and verify software, and a person decides at explicit gates. Kaban (server, CLI, MCP, Web UI with Timeline/Gantt view), `kaban-dispatcher`, `Kaban.app`, `Amy` (Org Brain starter, 24 skills, `amy-inlets`, `amy-docs`), and `Amy.app` are built and tested locally; issue-tracker sync remains planned. The page explains this in a minute, with the parts diagram, and says plainly what is built, in design or planned.
 
-Status: published at `https://databeets.xyz/` (refreshed on 2026-12-05 for the Kaban, dispatcher, Amy, unified XDG config, and macOS apps release). Its specs are in `openspec/specs/one-page-site/`; the OpenSpec change it was built from is archived in `openspec/changes/archive/2026-11-28-add-one-page-site/`.
+Status: published at `https://databeets.xyz/` (refreshed on 2026-12-05 for the Kaban, dispatcher, Amy, unified XDG config, and macOS apps release). The design decisions behind it are under "Design notes" below; `scripts/check.py` is the contract for the pages.
 
 ## What is here
 
@@ -51,7 +51,7 @@ Steps marked **(owner)** need the owner's own accounts. Publishing to GitHub Pag
 
 Already done (2026-11-27): the DNS records for `databeets.xyz` point at GitHub Pages: the four A records for the bare domain (`185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`) and a `www` CNAME to `databeets.github.io`. The mail records were left unchanged. Optional AAAA records (`2606:50c0:8000::153` to `2606:50c0:8003::153`) can be added later. Check with `dig +short A databeets.xyz` and `dig +short CNAME www.databeets.xyz`.
 
-1. **(owner)** Confirm that the page may be made public (the review answers are recorded in `openspec/changes/archive/2026-11-28-add-one-page-site/proposal.md`, "Confirmed at review"; this confirmation and the commit identity in step 3 are its "Remaining assumptions"). Done on 2026-11-28: the owner approved the page and published it publicly to `github.com/databeets/databeets.github.io` and `https://databeets.xyz/` on 2026-12-01.
+1. **(owner)** Confirm that the page may be made public (the review answers that still hold are under "Design notes" below). Done on 2026-11-28: the owner approved the page and published it publicly to `github.com/databeets/databeets.github.io` and `https://databeets.xyz/` on 2026-12-01.
 2. Run `python3 -I scripts/check.py`. It must exit 0.
 3. **(owner)** The identity for public commits was chosen on 2026-11-28: the owner's usual Git identity, as configured on his machine, so nothing is set in this repository. The history is made with it from the first commit.
 4. **(owner)** Create the public repository `databeets/databeets.github.io`, empty (no README, licence or `.gitignore` from GitHub). An organisation's Pages site must use exactly this name.
@@ -63,12 +63,59 @@ Already done (2026-11-27): the DNS records for `databeets.xyz` point at GitHub P
 
 ## Repository rules
 
-See `AGENTS.md`: public repository on `github.com/databeets` (commit and push only when the owner asks), nothing personal or from private notes, OpenSpec optional and telemetry off.
+See `AGENTS.md`: public repository on `github.com/databeets` (commit and push only when the owner asks), nothing personal or from private notes.
 
-## Setup
+## Design notes
 
-- Install the OpenSpec CLI, for example with Homebrew: `brew install openspec`.
-- Run it with `DO_NOT_TRACK=1 OPENSPEC_TELEMETRY=0 OPENSPEC_NO_UPDATE_CHECK=1` set, or run `openspec config set telemetry.enabled false` once.
+The page was first built as an OpenSpec change (proposal, design, spec, tasks); that folder is retired and these notes keep what was decided there. `scripts/check.py` is the contract for the pages: what they must say, privacy, no other origins, no scripts, themes and widths. This section does not repeat it.
+
+### Decisions that still hold
+
+Reviewed by the owner on 2026-11-27, kept as built:
+
+- No author name on the pages; the footer says only "databeets".
+- No roadmap dates, decision history or names of planned repositories.
+- English only, with no visitor statistics of any kind.
+- Third-party product names may appear where the page or the diagram shows a real integration or harness (today Slack, GitHub, Calendar, Email, Claude, Antigravity, OpenCode, Pi and the macOS Keychain).
+- The diagram's Excalidraw source is offered for download beside the PNG.
+- The databeets organisation's own logo is the mark and the icons.
+- Every part has a status word and an as-of date.
+
+Dropped as stale: "no licence" (an MIT `LICENSE` exists), "no links to repositories" (the primer links to `github.com/databeets`), "local only until the owner says publish" (published 2026-12-01), the fixed list of third-party names (Jira, AWS and Coolify are gone from the diagram), the diagram labels "boba MenuApp" and "user /me" (no longer drawn), the Kaban "Built" date, the commit-identity and co-author choices (see Publishing and `AGENTS.md`).
+
+### Rejected alternatives
+
+- **Astro Starlight, Zensical**: researched for a multi-page documentation site; worth it only with many pages. One page needs no generator, so there is nothing to pin, install or reproduce, and the published bytes are the reviewed bytes.
+- **Jekyll**: GitHub's default, but it would transform the files. `.nojekyll` turns it off.
+- **A GitHub Actions deploy**: needs actions to pin and a secret for the private denylist, and ignores `CNAME`. Pages deploys from `main`, root; the checks run locally before every push, and `--live` reruns them against the published page.
+- **Redrawing the diagram**: it is the owner's own sketch and he asked for it.
+- **An SVG export**: it would need the font embedded to look right. The PNG is simpler and the `.excalidraw` file is the editable form.
+- **A long `alt` text**: screen readers read it as one unbroken string. The `alt` says what the image is and points to the list of parts below it (`aria-describedby`), which is the real text alternative.
+
+### Diagram relabel rule
+
+The first diagram was a public copy of a private sketch with four labels reworded and everything else kept, including embedded logos and scene settings. A reworded label keeps its anchor: right edge, centre or left edge stays where the original had it. The original wording is deliberately not recorded in this repository.
+
+| Element id | New text |
+| --- | --- |
+| `MR04P4Jg90wJbYyyfwIFm` (title of the dotted laptop outline) | `local env - dev laptop` |
+| `1CqOxzSIgpq9SxDTaRju6` (note under "AI harness") | `opencode or` / `claude code` |
+| `wzJz2lxTqjnqjtmQ6jfRE` (label on the arrow from Kaban to the issue tracker) | `optional sync` |
+| `DxacsmxQIzZFyIfgdmMyJ` (note at the bottom of the Kaban box) | `can be deployed in AWS (or Coolify, etc) for team/cloud` / `runs on a laptop or small server for a single machine` |
+
+These ids no longer exist in `assets/parts.excalidraw`: the diagram has since been redrawn (parts v5). The rule stands for any future public copy of a private sketch: reword only labels that refer to the owner's job or home, say which in this table, and keep the rest. `check.py` still carries the old ids and, when `PARTS_ORIGINAL` points at an original `.excalidraw` file, compares the copy with it; with the redrawn diagram that comparison needs its id list updated first.
+
+Rendering: the PNG is rendered with the Excalidraw library itself in headless Chrome, with the Excalifont handwriting font, so it looks as it does in Excalidraw. The first version was 1.5 times scale (3030 by 1530 pixels); the current `assets/parts.png` is 3375 by 1775. Label widths are measured with the same library.
+
+### Possible later work
+
+- A multi-page documentation site with a generator such as Astro Starlight.
+- Pages generated from the Kaban API description and the design assets; a roadmap page.
+- Optional AAAA records for the bare domain (the page works without them).
+
+### Taking the site down
+
+Switch Pages off in the repository's settings, or make the repository private.
 
 ## Licence
 
