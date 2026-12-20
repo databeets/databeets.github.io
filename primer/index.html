@@ -223,7 +223,7 @@
           <dt>What Amy, inlets &amp; dispatcher do</dt>
           <dd>The brain-dump lands in <code>writing / Ideas &rarr; Scaffold</code>. <code>kaban-dispatcher</code> runs <code>writing-scaffold</code> to structure the notes into an RFC/ADR template with explicit <code>[TODO: Clarify ...]</code> gaps, then runs <code>writing-redteam</code> for an adversarial Staff-peer critique arguing <em>against</em> your proposal. Once you lock decisions at <code>Refine</code> and move the card to <code>Translate</code>, <code>writing-translate</code> runs.</dd>
           <dt>Board, lane &amp; skill</dt>
-          <dd><code>writing</code>: <code>Ideas &rarr; Scaffold</code> (<code>writing-scaffold</code>) &rarr; <code>Red-Team</code> (<code>writing-redteam</code>) &rarr; <code>Refine</code> <span class="gate">your gate</span> &rarr; <code>Translate</code> (<code>writing-translate</code>) &rarr; <code>Done</code>.</dd>
+          <dd><code>writing</code>: <code>Ideas &rarr; Scaffold</code> (<code>writing-scaffold</code>) &rarr; <code>Red-team</code> (<code>writing-redteam</code>) &rarr; <code>Refine</code> <span class="gate">your gate</span> &rarr; <code>Translate</code> (<code>writing-translate</code>) &rarr; <code>Done</code>.</dd>
           <dt>Artifact at your gate</dt>
           <dd>First, a structured RFC paired with an adversarial red-team memo before anyone else reads it. After <code>Refine</code>, three aligned artifacts: a <strong>1-page VP executive summary</strong>, a <strong>Senior Engineer migration guide</strong>, and a concise <strong>onboarding overview</strong>, plus an ADR stub for <code>Org Brain/adrs/</code>.</dd>
         </dl>
@@ -308,6 +308,18 @@
               <td data-label="Credential boundary">Uses macOS Keychain (<code>databeets.kaban/owner</code>) when Kaban identity is on; reads shared <code>config.toml</code> defaults; optional local Q&amp;A / doc-fetch commands off by default</td>
             </tr>
             <tr>
+              <th scope="row"><code>bouncer</code> (<code>v0.1.2</code>)</th>
+              <td data-label="Role">Local capability-enforcing MCP gateway (pure Python 3.11+ stdlib) on <code>127.0.0.1:8090</code> and <code>0600</code> <code>~/.local/state/databeets/bouncer.sock</code>; per-grant provider/tool allowlists, <code>readonly</code> / <code>shadow</code> / <code>live</code> write controls with policy rules, OAuth 2.1 + PKCE + DCR + single-flight refresh, and daily-rotating <code>0600</code> JSONL audit logs</td>
+              <td data-label="Code vs. AI">Code only</td>
+              <td data-label="Credential boundary">MCP credential boundary: stores upstream OAuth/API secrets in macOS Keychain (<code>databeets.bouncer</code>) via clipboard/stdin CLI ingestion; hands harnesses only scoped <code>/mcp/&lt;grant_token&gt;</code> URLs (no raw tokens)</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>Bouncer.app</code> (<code>v0.1.1</code>, macOS 14+)</th>
+              <td data-label="Role">Native SwiftUI menubar control app (<code>bouncer-mac</code>) for confirmed <code>RO | Shadow | Live</code> grant switching, provider health &amp; refresh, safe Homebrew service control, and single-use Web UI login</td>
+              <td data-label="Code vs. AI">Code only</td>
+              <td data-label="Credential boundary">Speaks HTTP/1.1 strictly over <code>0600</code> <code>bouncer.sock</code> (<code>lstat</code> + <code>getpeereid</code> checks); zero cookies or TCP admin secrets (ad-hoc signed, hardened runtime, not notarized)</td>
+            </tr>
+            <tr>
               <th scope="row">Internal Q&amp;A / MCP <em>(optional)</em></th>
               <td data-label="Role">Optional read-only company doc &amp; org search invoked by skills or <code>Amy.app</code> via MCP or CLI</td>
               <td data-label="Code vs. AI">External read-only tool</td>
@@ -354,19 +366,20 @@
       <p>Follow these six copy-pasteable steps to bootstrap a fresh host cleanly from <code>github.com/databeets</code> and Homebrew (see <a href="../#install">Install &amp; quick start</a> for the compact summary).</p>
 
       <h3>Step 1. Install via Homebrew (<code>databeets/tap</code>) &amp; clone <code>databeets/amy</code></h3>
-      <p>Install Kaban, <code>kaban-dispatcher</code>, <code>amy-inlets</code> (which also bundles <code>amy-docs</code>, <code>org-brain-template/</code>, <code>examples/</code>, and the 24 skills under Homebrew <code>share/amy/</code>), <code>Kaban.app</code>, and <code>Amy.app</code>, create XDG dirs, and start Kaban:</p>
+      <p>Install Kaban, <code>kaban-dispatcher</code>, <code>amy-inlets</code> (which also bundles <code>amy-docs</code>, <code>org-brain-template/</code>, <code>examples/</code>, and the 24 skills under Homebrew <code>share/amy/</code>), <code>bouncer</code>, <code>Kaban.app</code>, <code>Amy.app</code>, and <code>Bouncer.app</code>, create XDG dirs, and start Kaban and Bouncer:</p>
       <pre tabindex="0"><code># 1. Install CLI/daemons and macOS apps from databeets/tap
 brew tap databeets/tap
 brew trust databeets/tap
-brew install databeets/tap/kaban databeets/tap/kaban-dispatcher databeets/tap/amy-inlets
-brew install --cask databeets/tap/kaban-mac databeets/tap/amy-mac
-mkdir -p ~/.config/databeets ~/.local/share/databeets/{kaban,dispatcher,inlets} ~/.local/state/databeets/logs
+brew install databeets/tap/kaban databeets/tap/kaban-dispatcher databeets/tap/amy-inlets databeets/tap/bouncer
+brew install --cask databeets/tap/kaban-mac databeets/tap/amy-mac databeets/tap/bouncer-mac
+mkdir -p ~/.config/databeets ~/.local/share/databeets/{kaban,dispatcher,inlets}
 brew services start databeets/tap/kaban
+bouncer service install --load   # or: brew services start databeets/tap/bouncer
 
 # 2. Optional: clone databeets/amy if working from source or customizing skills
 git clone https://github.com/databeets/amy.git
 cd amy</code></pre>
-      <p class="small"><strong>Port &amp; Gatekeeper notes:</strong> All tools &mdash; Homebrew's <code>kaban</code> service, <code>kaban</code> CLI, <code>Kaban.app</code>, <code>Amy.app</code>, <code>kaban-dispatcher</code>, and <code>amy-inlets</code> &mdash; default to unified port <code>http://127.0.0.1:4180</code>. Both <code>kaban-mac</code> (macOS 26+) and <code>amy-mac</code> (macOS 15+) are <strong>ad-hoc signed (not notarized)</strong>: on first launch, right-click &rarr; Open or run <code>xattr -dr com.apple.quarantine /Applications/Kaban.app /Applications/Amy.app</code>. From source, see <code>databeets/kaban</code>, <code>databeets/kaban-dispatcher</code>, and <code>databeets/amy-mac</code> (or pass <code>--HEAD</code>).</p>
+      <p class="small"><strong>Port, permissions &amp; Gatekeeper notes:</strong> Do <strong>not</strong> pre-create <code>~/.local/state/databeets/logs</code> under default umask for Bouncer; Bouncer creates <code>~/.local/state/databeets</code> at <code>0700</code> (and enforces <code>0600</code> logs). Kaban tools default to unified port <code>http://127.0.0.1:4180</code>; <code>bouncer</code> listens on <code>http://127.0.0.1:8090</code> and <code>~/.local/state/databeets/bouncer.sock</code>. <code>kaban-mac</code> (macOS 26+), <code>amy-mac</code> (macOS 15+), and <code>bouncer-mac</code> (macOS 14+) are <strong>ad-hoc signed (not notarized)</strong>: on first launch, right-click &rarr; Open or run <code>xattr -dr com.apple.quarantine /Applications/Kaban.app /Applications/Amy.app /Applications/Bouncer.app</code>. From source, see <code>databeets/kaban</code>, <code>databeets/kaban-dispatcher</code>, <code>databeets/amy-mac</code>, <code>databeets/bouncer</code>, and <code>databeets/bouncer-mac</code> (or pass <code>--HEAD</code>).</p>
 
       <h3>Step 2. Bootstrap all 6 boards (+ optional <code>factory</code>) &amp; lane flows</h3>
       <p>Run <code>bootstrap-boards.sh</code> (defaults to <code>owner</code> and <code>http://127.0.0.1:4180</code>) to idempotently create all six personal &amp; Principal boards (<code>personal</code>, <code>amy</code>, <code>reviews</code>, <code>writing</code>, <code>incidents</code>, <code>projects</code>) with concise display names, and optionally add <code>factory</code>:</p>

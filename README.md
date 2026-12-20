@@ -1,19 +1,23 @@
 # databeets.github.io
 
-Source of the one-page website for the AI factory, to be served at `https://databeets.xyz/` by GitHub Pages from the `databeets` organisation.
+Source of the static website (`/` and `/primer/`) for the AI factory, served at `https://databeets.xyz/` by GitHub Pages from the `databeets` organisation.
 
-The AI factory is a system in which signals (chat messages, pull requests, incidents) become cards on a kanban board, moving a card starts AI agents that plan, build and verify software, and a person decides at explicit gates. Kaban (server, CLI, MCP, Web UI with Timeline/Gantt view), `kaban-dispatcher`, `Kaban.app`, `Amy` (Org Brain starter, 24 skills, `amy-inlets`, `amy-docs`), and `Amy.app` are built and tested locally; issue-tracker sync remains planned. The page explains this in a minute, with the parts diagram, and says plainly what is built, in design or planned.
+The AI factory is a system in which signals (chat messages, pull requests, incidents) become cards on a kanban board, moving a card starts AI agents that plan, build and verify software, and a person decides at explicit gates. Kaban (server, CLI, MCP, Web UI with Timeline/Gantt view), `kaban-dispatcher`, `Kaban.app`, `Amy` (Org Brain starter, 24 skills, `amy-inlets`, `amy-docs`), `Amy.app`, `bouncer` (`v0.1.2`), and `Bouncer.app` (`v0.1.1`) are built and tested locally; issue-tracker sync remains planned. The site explains the system with diagrams, the Principal Engineer Primer, and honest status labels for what is built, in design, or planned.
 
-Status: published at `https://databeets.xyz/` (refreshed on 2026-12-05 for the Kaban, dispatcher, Amy, unified XDG config, and macOS apps release). The design decisions behind it are under "Design notes" below; `scripts/check.py` is the contract for the pages.
+Status: published at `https://databeets.xyz/` (refreshed on 2026-12-20 to add `bouncer` `v0.1.2` and `Bouncer.app` `v0.1.1`). The design decisions behind it are under "Design notes" below; `scripts/check.py` is the contract for the pages.
 
 ## What is here
 
 | Path | What it is |
 | --- | --- |
-| `index.html` | The page. No scripts. |
-| `assets/site.css` | Its only stylesheet; light and dark follow the system setting. |
+| `index.html` | The landing page (`/`). No scripts. |
+| `primer/index.html` | The Principal Engineer Primer (`/primer/`). No scripts. |
+| `assets/site.css` | Shared stylesheet; light and dark follow the system setting. |
 | `assets/parts.png`, `assets/parts.excalidraw` | The parts diagram, rendered and as an Excalidraw file anyone can open at excalidraw.com. |
+| `assets/primer-architecture.png`, `assets/primer-architecture.excalidraw` | The Primer multimodal architecture diagram, rendered and Excalidraw source. |
+| `assets/primer-rhythm.png`, `assets/primer-rhythm.excalidraw` | The Primer daily/weekly rhythm diagram, rendered and Excalidraw source. |
 | `assets/mark.svg`, `assets/favicon.svg`, `assets/favicon-32.png`, `assets/favicon-16.png`, `assets/apple-touch-icon.png` | The databeets logo (a beet), as the page's mark and icons. It is the project's own original drawing. |
+| `AGENTS.md` | Instructions and privacy rules for AI coding agents working in this repository. |
 | `CNAME` | `databeets.xyz`, the custom domain for GitHub Pages. |
 | `.nojekyll` | Empty; tells GitHub Pages to serve the files as they are. |
 | `LICENSE` | MIT licence. |
@@ -22,6 +26,7 @@ Status: published at `https://databeets.xyz/` (refreshed on 2026-12-05 for the K
 | `privacy/denylist-private.txt` | Private terms (names, accounts, hosts). Kept on this machine only: git ignores it, and the check refuses to run without it. |
 | `scripts/check.py` | Every check: files, privacy, other origins, no scripts, links, content, status, diagram, themes, and the browser checks. |
 | `scripts/screenshots.sh` | Light and dark screenshots at phone and desktop widths. |
+| `reports/screenshots/primer-light.png` | Local light-mode screenshot of `/primer/` (gitignored; generated under `reports/`). |
 
 There is no build step and nothing to install. The files are served exactly as they are.
 
@@ -85,7 +90,7 @@ Dropped as stale: "no licence" (an MIT `LICENSE` exists), "no links to repositor
 
 ### Rejected alternatives
 
-- **Astro Starlight, Zensical**: researched for a multi-page documentation site; worth it only with many pages. One page needs no generator, so there is nothing to pin, install or reproduce, and the published bytes are the reviewed bytes.
+- **Astro Starlight, Zensical**: researched for a multi-page documentation site; worth it only with many pages. Two plain pages need no generator, so there is nothing to pin, install or reproduce, and the published bytes are the reviewed bytes.
 - **Jekyll**: GitHub's default, but it would transform the files. `.nojekyll` turns it off.
 - **A GitHub Actions deploy**: needs actions to pin and a secret for the private denylist, and ignores `CNAME`. Pages deploys from `main`, root; the checks run locally before every push, and `--live` reruns them against the published page.
 - **Redrawing the diagram**: it is the owner's own sketch and he asked for it.

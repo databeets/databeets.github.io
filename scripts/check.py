@@ -59,6 +59,8 @@ EXPECTED_STATUS = [
     ("Dispatcher (kaban-dispatcher)", "built"),
     ("Amy & amy-inlets", "built"),
     ("Amy.app (macOS)", "built"),
+    ("bouncer", "built"),
+    ("Bouncer.app (macOS)", "built"),
     ("Issue tracker sync", "planned"),
 ]
 STATUS_TEXT = {"built": "Built", "progress": "In progress", "design": "In design", "planned": "Planned"}
